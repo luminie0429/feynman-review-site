@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <script>
+    (function () {
+      try {
+        var k = __THEME_KEY_JSON__;
+        var saved = localStorage.getItem(k);
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.dataset.theme = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.dataset.theme = 'dark';
+        } else {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <title>__TITLE__</title>
+  <style>
+    /* 2+1 Editorial Palette: 70% Bone Paper / 22% Charcoal Ink & Warm Surface / 8% Signal Vermilion */
+    :root,
+    :root[data-theme="light"] {
+      --bg: #F3F1EC;
+      --card: #FCFBF8;
+      --fg: #191C22;
+      --muted: #5C6573;
+      --hint: rgba(25, 28, 34, 0.44);
+      --border: rgba(25, 28, 34, 0.095);
+      --secondary: #EAE6DE;
+      --primary: #191C22;
+      --primary-fg: #FCFBF8;
+      --info: #2B547E;
+      --info-soft: rgba(43, 84, 126, 0.11);
+      --error: #D64531;
+      --error-bg: rgba(214, 69, 49, 0.10);
+      --error-bd: rgba(214, 69, 49, 0.36);
+      --success: #15803D;
+      --success-bg: rgba(21, 128, 61, 0.12);
+      --warn-bg: #FEF08A;
+      --warn-fg: #713F12;
+      --warn-bd: #EAB308;
+      --warn-soft: rgba(234, 179, 8, 0.18);
+      --glass-bg: rgba(252, 251, 248, 0.88);
+      --glass-bd: rgba(255, 255, 255, 0.94);
+      --glass-fg: #191C22;
+      --glass-muted: #4B5563;
+      --shadow: 0 2px 8px rgba(25, 28, 34, 0.045);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #111317;
+      --card: #1A1D23;
+      --fg: #F0EFEA;
+      --muted: #98A1AE;
+      --hint: rgba(240, 239, 234, 0.46);
+      --border: rgba(240, 239, 234, 0.095);
+      --secondary: #252A34;
+      --primary: #EAE6DE;
+      --primary-fg: #111317;
+      --info: #7AA2D4;
+      --info-soft: rgba(122, 162, 212, 0.16);
+      --error: #EF6B58;
+      --error-bg: rgba(239, 107, 88, 0.15);
+      --error-bd: rgba(239, 107, 88, 0.42);
+      --success: #4ADE80;
+      --success-bg: rgba(74, 222, 128, 0.14);
+      --warn-bg: #FDE047;
+      --warn-fg: #422006;
+      --warn-bd: #FACC15;
+      --warn-soft: rgba(250, 204, 21, 0.22);
+      --glass-bg: rgba(248, 247, 242, 0.92);
+      --glass-bd: rgba(255, 255, 255, 0.94);
+      --glass-fg: #14171D;
+      --glass-muted: #475569;
+      --shadow: 0 3px 12px rgba(0, 0, 0, 0.36);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .app {
+      max-width: 512px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Two-row minimal sticky topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px 8px;
+      padding-top: calc(8px + env(safe-area-inset-top));
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chapter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      min-width: 0;
+      flex: 1;
+      padding: 2px 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .chapter-tabs::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      font-size: 12px;
+      line-height: 1;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+      background: var(--secondary);
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .top-right-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .wrong-btn {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .wrong-btn.active {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .dot-err {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--error);
+      display: inline-block;
+    }
+    .help-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .help-btn:active {
+      background: var(--secondary);
+      color: var(--fg);
+    }
+    .row-tier {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .tier-group {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 2px;
+      border-radius: 9px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+    }
+    .tier-btn {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 4px;
+      border-radius: 7px;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .tier-btn.active {
+      background: var(--card);
+      color: var(--fg);
+      box-shadow: var(--shadow);
+    }
+    .progress-label {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+    }
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--secondary);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Main stage */
+    .stage {
+      flex: 1;
+      padding: 11px 12px calc(66px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-wrap.card-enter {
+      animation: fadeSlide 0.16s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes revealIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-anim {
+      animation: revealIn 0.16s ease-out;
+    }
+    .card {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .card.clickable {
+      cursor: pointer;
+      user-select: none;
+    }
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .meta-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 500;
+    }
+    .badge-red { color: var(--error); font-weight: 600; padding: 0; }
+    .badge-foreign { background: var(--info-soft); color: var(--info); font-weight: 600; }
+    .badge-wrong { background: var(--error-bg); color: var(--error); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); font-weight: 600; }
+    .badge-pass { background: var(--success-bg); color: var(--success); }
+    .pager {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .pager-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .pager-btn:active { background: var(--secondary); }
+
+    /* Mode 1: Flashcards */
+    .fc-front {
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--fg);
+    }
+    .fc-tap-zone {
+      flex: 1;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 18px;
+      gap: 8px;
+    }
+    .fc-hint-text {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--hint);
+      max-width: 260px;
+      font-weight: 450;
+    }
+    .fc-tap-dot {
+      width: 28px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--border);
+      opacity: 0.85;
+    }
+    .fc-back {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .fc-topic {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--info);
+    }
+    .fc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .fc-list li {
+      display: flex;
+      gap: 7px;
+    }
+    .bullet { color: var(--muted); user-select: none; }
+    .hl { color: var(--error); font-weight: 600; }
+
+    /* Mode 2: 3-state Feynman Cloze (zero-flash in-place transitions) */
+    .fm-q {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: pre-line;
+    }
+    .fm-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0 3px;
+    }
+    .fm-state-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .fm-toggle {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--info);
+      padding: 3px 4px;
+    }
+    .fm-body {
+      font-size: 14px;
+      line-height: 1.84;
+      flex: 1;
+    }
+    .fm-body p { margin: 0 0 3px; }
+    .fm-gap { height: 7px; }
+    .cloze-hidden {
+      background: var(--fg);
+      color: transparent;
+      border-radius: 5px;
+      padding: 1px 7px;
+      margin: 0 2px;
+      cursor: pointer;
+      user-select: none;
+      display: inline-block;
+      line-height: 1.38;
+      border: 1.5px solid transparent;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cloze-hidden.has-mark {
+      border-color: var(--warn-bd);
+      box-shadow: 0 0 0 2px var(--warn-soft);
+    }
+    .cloze-revealed {
+      background: transparent;
+      color: var(--info);
+      font-weight: 600;
+      padding: 1px 3px;
+      margin: 0 1px;
+      border-bottom: 1.5px solid var(--info);
+      border-radius: 2px;
+      cursor: pointer;
+      display: inline;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .cloze-revealed.soft-open {
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom-color: var(--border);
+    }
+    .cloze-yellow {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-weight: 700;
+      padding: 1px 5px;
+      margin: 0 1px;
+      border-radius: 5px;
+      box-shadow: inset 0 -1.5px 0 var(--warn-bd);
+      cursor: pointer;
+      display: inline;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    /* Mode 3: Single / Multi-Choice Quiz & Trap Comparison */
+    .pq-q {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+    .opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.42;
+      padding: 11px 12px;
+      min-height: 46px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+    .opt-btn:active { transform: scale(0.99); }
+    .opt-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+    .opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+      font-weight: 600;
+    }
+    .opt-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .opt-btn.selected {
+      background: var(--info-soft);
+      border-color: var(--info);
+      color: var(--info);
+    }
+    .opt-btn.missed {
+      background: var(--warn-soft);
+      border-color: var(--warn-bd);
+      color: var(--warn-fg);
+    }
+    .badge-multi {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+    .opt-btn.dim {
+      color: var(--muted);
+      opacity: 0.6;
+    }
+    .compare-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .compare-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      line-height: 1.42;
+      padding: 2px 0;
+    }
+    .compare-k {
+      font-weight: 600;
+      color: var(--fg);
+      flex-shrink: 0;
+    }
+    .compare-v {
+      text-align: right;
+      color: var(--muted);
+    }
+
+    /* Sticky bottom actions */
+    .sticky-actions {
+      position: sticky;
+      bottom: calc(58px + env(safe-area-inset-bottom));
+      z-index: 15;
+      padding: 6px 0 2px;
+      background: linear-gradient(to bottom, transparent, var(--bg) 28%);
+    }
+    .actions {
+      display: grid;
+      gap: 10px;
+    }
+    .actions.cols-1 { grid-template-columns: 1fr; }
+    .actions.cols-2 { grid-template-columns: 1fr 1fr; }
+    .btn {
+      min-height: 48px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, background-color 0.16s, color 0.16s, border-color 0.16s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .btn-danger {
+      background: var(--card);
+      border: 1px solid var(--error-bd);
+      color: var(--error);
+      box-shadow: inset 0 0 0 100px var(--error-bg);
+    }
+    .btn-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-bd);
+      color: var(--warn-fg);
+    }
+    .is-hidden { display: none !important; }
+
+    /* Empty state */
+    .empty {
+      margin: auto 0;
+      padding: 56px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .empty-title { font-size: 15px; font-weight: 600; }
+    .empty-btn {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--secondary);
+      color: var(--fg);
+    }
+
+    /* Bottom 3-mode navigation bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .mode-tabs {
+      max-width: 512px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 52px;
+    }
+    .mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .mode-btn.active { color: var(--fg); font-weight: 650; }
+    .mode-bar {
+      width: 22px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--error);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .mode-btn.active .mode-bar { opacity: 1; }
+
+    /* Spotlight + Glassmorphism first-launch onboarding */
+    .tour-root {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+    }
+    .tour-root.open {
+      display: block;
+    }
+    .tour-blocker {
+      position: fixed;
+      inset: 0;
+      z-index: 91;
+      background: transparent;
+    }
+    .tour-spot {
+      position: fixed;
+      z-index: 92;
+      pointer-events: none;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 0 0 9999px rgba(17, 19, 23, 0.58),
+        0 0 0 5px rgba(255, 255, 255, 0.16);
+      transition:
+        top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-card {
+      position: fixed;
+      z-index: 95;
+      width: min(332px, calc(100vw - 28px));
+      padding: 16px 16px 14px;
+      border-radius: 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid var(--glass-bd);
+      box-shadow:
+        0 14px 36px rgba(17, 19, 23, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      color: var(--glass-fg);
+      transition:
+        top 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        left 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease;
+    }
+    .tour-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .tour-step-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: #D64531;
+      background: rgba(214, 69, 49, 0.11);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tour-skip {
+      font-size: 12px;
+      color: var(--glass-muted);
+      padding: 3px 4px;
+    }
+    .tour-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--glass-fg);
+    }
+    .tour-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--glass-muted);
+      margin-bottom: 13px;
+    }
+    .tour-desc .pill-y {
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+    .tour-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tour-dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .tour-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.32);
+      transition: all 0.2s;
+    }
+    .tour-dot.active {
+      width: 18px;
+      background: #191C22;
+    }
+    .tour-btns {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .tour-prev {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--glass-muted);
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(25, 28, 34, 0.06);
+    }
+    .tour-next {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #FCFBF8;
+      background: #191C22;
+      padding: 7px 14px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(25, 28, 34, 0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header id="topbar" class="topbar">
+      <div class="row-top">
+        <div id="chapter-tabs" class="chapter-tabs"></div>
+        <div class="top-right-tools">
+          <button id="wrong-filter-btn" class="wrong-btn" type="button">
+            <span class="dot-err"></span>
+            <span id="wrong-label">错题</span>
+            <span id="wrong-count" style="font-variant-numeric:tabular-nums">0</span>
+          </button>
+          <button id="help-btn" class="help-btn" type="button" aria-label="使用向导">?</button>
+        </div>
+      </div>
+      <div id="tier-row" class="row-tier">
+        <div id="tier-tabs" class="tier-group"></div>
+        <div id="progress-label" class="progress-label">0/0</div>
+      </div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill"></div>
+      </div>
+    </header>
+
+    <main id="main-stage" class="stage"></main>
+
+    <nav id="bottom-nav" class="bottom-nav">
+      <div id="mode-tabs" class="mode-tabs"></div>
+    </nav>
+  </div>
+
+  <!-- Spotlight + Glassmorphism onboarding overlay -->
+  <div id="tour-root" class="tour-root" aria-modal="true" role="dialog">
+    <div id="tour-blocker" class="tour-blocker"></div>
+    <div id="tour-spot" class="tour-spot"></div>
+    <div id="tour-card" class="tour-card">
+      <div class="tour-head">
+        <span id="tour-step-pill" class="tour-step-pill">1 / 4</span>
+        <button id="tour-skip" class="tour-skip" type="button">跳过</button>
+      </div>
+      <div id="tour-title" class="tour-title"></div>
+      <div id="tour-desc" class="tour-desc"></div>
+      <div class="tour-foot">
+        <div id="tour-dots" class="tour-dots"></div>
+        <div class="tour-btns">
+          <button id="tour-prev" class="tour-prev" type="button">上一步</button>
+          <button id="tour-next" class="tour-next" type="button">下一步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTERS = __CHAPTERS_JSON__;
+    const TIERS = __TIERS_JSON__;
+    const MODE_LABELS = __MODE_LABELS_JSON__;
+    const FLASHCARDS = __FLASHCARDS_JSON__;
+    const FEYNMAN_ITEMS = __FEYNMAN_JSON__;
+    const QUIZ_ITEMS = __QUIZ_JSON__;
+    const STORAGE_KEY = __STORAGE_KEY_JSON__;
+    const LEGACY_STORAGE_KEYS = __LEGACY_KEYS_JSON__;
+    const THEME_KEY = __THEME_KEY_JSON__;
+
+    const ALL_CHAPTER = CHAPTERS[0] || '全部';
+
+    const DAILY_HINTS = [
+      '先思考 3 秒，再轻点空白处看采分点',
+      '脑中主动提取一次，胜过干看十遍 · 轻点揭晓',
+      '试着说出 2 个关键词，点此核对答案',
+      '卡壳也没关系，翻开标红就是提分点',
+      '先做完再做好，想好再轻点翻面'
+    ];
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) {
+        document.documentElement.dataset.theme = e.newValue;
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      try {
+        const t = localStorage.getItem(THEME_KEY);
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch {}
+    });
+
+    const saved = (() => {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_STORAGE_KEYS) {
+            raw = localStorage.getItem(k);
+            if (raw) break;
+          }
+        }
+        return JSON.parse(raw || '{}');
+      } catch { return {}; }
+    })();
+
+    const defaultMode = FLASHCARDS.length ? 'flashcard' : (FEYNMAN_ITEMS.length ? 'feynman' : 'quiz');
+    const validModes = ['flashcard', 'feynman', 'quiz'];
+    const savedMode = saved.mode === 'poison' ? 'quiz' : saved.mode;
+
+    const state = {
+      mode: validModes.includes(savedMode) ? savedMode : defaultMode,
+      chapter: CHAPTERS.includes(saved.chapter) ? saved.chapter : ALL_CHAPTER,
+      tier: TIERS.some(t => t.id === saved.tier) ? saved.tier : TIERS[0].id,
+      onlyWrong: false,
+      mastered: new Set(saved.mastered || []),
+      wrong: new Set(saved.wrong || []),
+      fmMarks: new Set(saved.fmMarks || []),
+      tourDone: Boolean(saved.tourDone),
+      index: { flashcard: 0, feynman: 0, quiz: 0 },
+      fcRevealed: false,
+      fmViewState: {},
+      fmCardInitId: null,
+      fmAllOpen: false,
+      pqSelected: null,
+      pqMultiPicks: new Set()
+    };
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          mode: state.mode,
+          chapter: state.chapter,
+          tier: state.tier,
+          mastered: [...state.mastered],
+          wrong: [...state.wrong],
+          fmMarks: [...state.fmMarks],
+          tourDone: state.tourDone
+        }));
+      } catch {}
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderHighlighted(text) {
+      return escapeHtml(text).replace(/\{\{(.*?)\}\}/g, '<span class="hl">$1</span>');
+    }
+
+    function getFeynmanClozeKeys(item) {
+      const keys = [];
+      let idx = 0;
+      String(item.answer || '').replace(/\{\{(.*?)\}\}/g, () => {
+        keys.push(`${item.id}:${idx++}`);
+        return '';
+      });
+      return keys;
+    }
+
+    function getItemWrongMarksCount(itemId) {
+      const prefix = `${itemId}:`;
+      let n = 0;
+      state.fmMarks.forEach(k => { if (k.startsWith(prefix)) n++; });
+      return n;
+    }
+
+    function syncFeynmanWrongSet(itemId) {
+      const count = getItemWrongMarksCount(itemId);
+      if (count > 0) {
+        state.wrong.add(itemId);
+        state.mastered.delete(itemId);
+      } else {
+        state.wrong.delete(itemId);
+      }
+    }
+
+    function getClozeClass(key) {
+      const v = state.fmViewState[key] || 'hidden';
+      const isMarked = state.fmMarks.has(key);
+      if (v === 'yellow') return 'cloze-yellow';
+      if (v === 'revealed') return 'cloze-revealed';
+      if (v === 'soft-open') return 'cloze-revealed soft-open';
+      return 'cloze-hidden' + (isMarked ? ' has-mark' : '');
+    }
+
+    function initFeynmanCardView(item) {
+      const sig = `${item.id}@${state.onlyWrong ? 'W' : 'N'}`;
+      if (state.fmCardInitId === sig) return;
+      state.fmCardInitId = sig;
+      state.fmViewState = {};
+      state.fmAllOpen = false;
+      const keys = getFeynmanClozeKeys(item);
+      const hasAnyMark = getItemWrongMarksCount(item.id) > 0;
+      keys.forEach(k => {
+        const isMarked = state.fmMarks.has(k);
+        if (state.onlyWrong && hasAnyMark) {
+          state.fmViewState[k] = isMarked ? 'hidden' : 'soft-open';
+        } else {
+          state.fmViewState[k] = 'hidden';
+        }
+      });
+    }
+
+    function renderCloze(item) {
+      initFeynmanCardView(item);
+      let idx = 0;
+      return escapeHtml(item.answer).split('\n').map(line => {
+        if (!line.trim()) return '<div class="fm-gap"></div>';
+        const html = line.replace(/\{\{(.*?)\}\}/g, (_, word) => {
+          const key = `${item.id}:${idx++}`;
+          return `<span data-cloze="${key}" class="${getClozeClass(key)}">${word}</span>`;
+        });
+        return `<p>${html}</p>`;
+      }).join('');
+    }
+
+    function getFlashcardHint(item, idx, list) {
+      const tierObj = TIERS.find(t => t.id === state.tier) || TIERS[0];
+      const tierName = tierObj.short;
+      const masteredCount = list.filter(x => state.mastered.has(x.id)).length;
+      const pct = list.length ? Math.round((masteredCount / list.length) * 100) : 0;
+
+      if (state.onlyWrong) return '专程来消灭错题了，先回忆再轻点揭晓';
+      if (item.isForeign || item.isEn) return '看懂专业外文术语就能拿分，试着直译中文再轻点核对';
+      if (pct === 100 && list.length > 0) return `「${tierName}」已全部打卡，轻点卡片二刷巩固`;
+      if (pct >= 90 && pct < 100) return `只剩最后几张就能刷穿「${tierName}」了，点此验证`;
+      if (pct >= 72 && pct <= 82) return `继续加油！你已完成「${tierName}」${pct}% 的内容，点击看答案`;
+      if (pct >= 48 && pct <= 56) return `「${tierName}」进度过半啦，先回忆再轻点核对`;
+      if (pct >= 22 && pct <= 30) return `已经啃下「${tierName}」约 1/4 了，轻点翻面`;
+      if (masteredCount === 0 && idx === 0) return '先在脑海里过一遍，轻点卡片看答案';
+      if (item.emphasis || item.pptRed) {
+        if (idx % 2 === 1) return '课件标红高频点，想清关键词再轻点查看';
+      }
+      return DAILY_HINTS[idx % DAILY_HINTS.length];
+    }
+
+    function getSourceList(mode) {
+      if (mode === 'flashcard') return FLASHCARDS;
+      if (mode === 'feynman') return FEYNMAN_ITEMS;
+      return QUIZ_ITEMS;
+    }
+
+    function getFilteredList(mode = state.mode) {
+      return getSourceList(mode).filter(item => {
+        const chOk = state.chapter === ALL_CHAPTER || item.chapter === state.chapter;
+        const tierOk = item.tier <= state.tier;
+        const wrongOk = !state.onlyWrong || state.wrong.has(item.id);
+        return chOk && tierOk && wrongOk;
+      });
+    }
+
+    function resetCardView() {
+      state.index[state.mode] = 0;
+      state.fcRevealed = false;
+      state.fmCardInitId = null;
+      state.fmViewState = {};
+      state.fmAllOpen = false;
+      state.pqSelected = null;
+      state.pqMultiPicks = new Set();
+    }
+
+    function stepIndex(delta, list) {
+      if (!list.length) return;
+      state.fcRevealed = false;
+      state.fmCardInitId = null;
+      state.fmViewState = {};
+      state.fmAllOpen = false;
+      state.pqSelected = null;
+      state.pqMultiPicks = new Set();
+      state.index[state.mode] = (state.index[state.mode] + delta + list.length) % list.length;
+      renderAll(true);
+    }
+
+    function judgeItem(item, isPass) {
+      if (isPass) {
+        state.mastered.add(item.id);
+        state.wrong.delete(item.id);
+      } else {
+        state.wrong.add(item.id);
+        state.mastered.delete(item.id);
+      }
+      persist();
+      const nextList = getFilteredList();
+      state.fcRevealed = false;
+      state.fmCardInitId = null;
+      state.fmViewState = {};
+      state.fmAllOpen = false;
+      state.pqSelected = null;
+      state.pqMultiPicks = new Set();
+      if (nextList.length > 0) {
+        if (state.onlyWrong && isPass) {
+          state.index[state.mode] = state.index[state.mode] % nextList.length;
+        } else {
+          state.index[state.mode] = (state.index[state.mode] + 1) % nextList.length;
+        }
+      }
+      renderAll(true);
+    }
+
+    function updateChromeMetrics() {
+      const wrongCount = [...state.wrong].filter(id =>
+        getSourceList(state.mode).some(x => x.id === id)
+      ).length;
+      document.getElementById('wrong-count').textContent = wrongCount;
+
+      const list = getFilteredList();
+      const masteredCount = list.filter(x => state.mastered.has(x.id)).length;
+      const pct = list.length ? Math.round((masteredCount / list.length) * 100) : 0;
+      document.getElementById('progress-label').textContent = `${masteredCount}/${list.length}`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderChrome() {
+      const chEl = document.getElementById('chapter-tabs');
+      chEl.innerHTML = CHAPTERS.map(ch => {
+        const active = state.chapter === ch ? 'active' : '';
+        return `<button type="button" data-ch="${escapeHtml(ch)}" class="chip ${active}">${escapeHtml(ch)}</button>`;
+      }).join('');
+      chEl.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          state.chapter = btn.dataset.ch;
+          resetCardView();
+          persist();
+          renderAll(true);
+        };
+      });
+
+      const wrongBtn = document.getElementById('wrong-filter-btn');
+      wrongBtn.className = 'wrong-btn' + (state.onlyWrong ? ' active' : '');
+      wrongBtn.onclick = () => {
+        state.onlyWrong = !state.onlyWrong;
+        resetCardView();
+        renderAll(true);
+      };
+
+      document.getElementById('help-btn').onclick = () => startTour();
+
+      const tierEl = document.getElementById('tier-tabs');
+      tierEl.innerHTML = TIERS.map(t => {
+        const active = state.tier === t.id ? 'active' : '';
+        return `<button type="button" data-tier="${t.id}" class="tier-btn ${active}">${escapeHtml(t.label)}</button>`;
+      }).join('');
+      tierEl.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          state.tier = Number(btn.dataset.tier);
+          resetCardView();
+          persist();
+          renderAll(true);
+        };
+      });
+
+      updateChromeMetrics();
+
+      const modes = [
+        { id: 'flashcard', label: MODE_LABELS.flashcard || '题眼闪卡' },
+        { id: 'feynman', label: MODE_LABELS.feynman || '涂黑费曼' },
+        { id: 'quiz', label: MODE_LABELS.quiz || '题库刷题' }
+      ];
+      const modeEl = document.getElementById('mode-tabs');
+      modeEl.innerHTML = modes.map(m => {
+        const active = state.mode === m.id ? 'active' : '';
+        return `<button type="button" data-mode="${m.id}" class="mode-btn ${active}">
+          <span>${escapeHtml(m.label)}</span>
+          <span class="mode-bar"></span>
+        </button>`;
+      }).join('');
+      modeEl.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          state.mode = btn.dataset.mode;
+          resetCardView();
+          persist();
+          renderAll(true);
+        };
+      });
+    }
+
+    function pagerHtml(idx, total) {
+      return `<div class="pager">
+        <button type="button" data-step="-1" class="pager-btn" aria-label="上一题">‹</button>
+        <span>${idx + 1}/${total}</span>
+        <button type="button" data-step="1" class="pager-btn" aria-label="下一题">›</button>
+      </div>`;
+    }
+
+    function bindPager(stage, list) {
+      stage.querySelectorAll('[data-step]').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          stepIndex(Number(btn.dataset.step), list);
+        };
+      });
+    }
+
+    function renderStage(animate = false) {
+      const stage = document.getElementById('main-stage');
+      const list = getFilteredList();
+
+      if (list.length === 0) {
+        const nextTier = TIERS.find(t => t.id > state.tier);
+        const btnText = state.onlyWrong
+          ? '返回全部题目'
+          : (nextTier ? `切换到 ${nextTier.label}` : '查看全部章节');
+        stage.innerHTML = `<div class="empty">
+          <div class="empty-title">${state.onlyWrong ? '当前筛选下已无错题' : '当前筛选下暂无题目'}</div>
+          <button type="button" id="reset-filter-btn" class="empty-btn">${escapeHtml(btnText)}</button>
+        </div>`;
+        document.getElementById('reset-filter-btn').onclick = () => {
+          if (state.onlyWrong) state.onlyWrong = false;
+          else if (nextTier) state.tier = nextTier.id;
+          else state.chapter = ALL_CHAPTER;
+          resetCardView();
+          persist();
+          renderAll(true);
+        };
+        return;
+      }
+
+      if (state.index[state.mode] >= list.length) state.index[state.mode] = 0;
+      const idx = state.index[state.mode];
+      const item = list[idx];
+
+      if (state.mode === 'flashcard') renderFlashcard(stage, item, idx, list, animate);
+      else if (state.mode === 'feynman') renderFeynman(stage, item, idx, list, animate);
+      else renderQuiz(stage, item, idx, list, animate);
+    }
+
+    // ==================== Mode 1: Flashcards (in-place reveal, zero flash) ====================
+    function renderFlashcard(stage, item, idx, list, animate) {
+      const tierObj = TIERS.find(t => t.id === item.tier) || TIERS[0];
+      const isWrong = state.wrong.has(item.id);
+      const isMastered = state.mastered.has(item.id);
+      const isHighlight = Boolean(item.emphasis || item.pptRed);
+      const isForeign = Boolean(item.isForeign || item.isEn);
+      const topicText = item.topic || item.disease || '';
+      const hintText = getFlashcardHint(item, idx, list);
+
+      stage.innerHTML = `<div class="card-wrap ${animate ? 'card-enter' : ''}">
+        <div id="fc-card" class="card ${state.fcRevealed ? '' : 'clickable'}">
+          <div class="meta-row">
+            <div class="meta-left">
+              <span>${escapeHtml(item.chapter)} · ${escapeHtml(tierObj.short)}</span>
+              ${isHighlight ? '<span class="badge badge-red">标红</span>' : ''}
+              ${isForeign ? '<span class="badge badge-foreign">外文术语</span>' : ''}
+              ${isWrong ? '<span class="badge badge-wrong">错题</span>' : ''}
+              ${isMastered ? '<span class="badge badge-pass">已过</span>' : ''}
+            </div>
+            ${pagerHtml(idx, list.length)}
+          </div>
+
+          <div class="fc-front">${escapeHtml(item.front)}</div>
+
+          <div id="fc-tap-zone" class="fc-tap-zone ${state.fcRevealed ? 'is-hidden' : ''}">
+            <div class="fc-tap-dot"></div>
+            <div class="fc-hint-text">${escapeHtml(hintText)}</div>
+          </div>
+
+          <div id="fc-back" class="fc-back ${state.fcRevealed ? '' : 'is-hidden'}">
+            <div class="fc-topic">${escapeHtml(topicText)}</div>
+            <ul class="fc-list">
+              ${item.points.map(p => `<li><span class="bullet">•</span><span>${renderHighlighted(p)}</span></li>`).join('')}
+            </ul>
+          </div>
+        </div>
+
+        <div id="fc-actions" class="sticky-actions ${state.fcRevealed ? '' : 'is-hidden'}">
+          <div class="actions cols-2">
+            <button type="button" id="btn-wrong" class="btn btn-danger">卡壳 · 标红</button>
+            <button type="button" id="btn-pass" class="btn btn-primary">秒杀 · 过</button>
+          </div>
+        </div>
+      </div>`;
+
+      bindPager(stage, list);
+
+      function revealFlashcardInPlace() {
+        if (state.fcRevealed) return;
+        state.fcRevealed = true;
+        const card = document.getElementById('fc-card');
+        const tapZone = document.getElementById('fc-tap-zone');
+        const back = document.getElementById('fc-back');
+        const actions = document.getElementById('fc-actions');
+        if (card) card.classList.remove('clickable');
+        if (tapZone) tapZone.classList.add('is-hidden');
+        if (back) {
+          back.classList.remove('is-hidden');
+          back.classList.add('reveal-anim');
+        }
+        if (actions) {
+          actions.classList.remove('is-hidden');
+          actions.classList.add('reveal-anim');
+        }
+      }
+
+      document.getElementById('fc-card').onclick = revealFlashcardInPlace;
+      document.getElementById('btn-wrong').onclick = () => judgeItem(item, false);
+      document.getElementById('btn-pass').onclick = () => judgeItem(item, true);
+    }
+
+    // ==================== Mode 2: 3-State Feynman Cloze (zero flash) ====================
+    function updateFeynmanLocalUI(item) {
+      const wrongMarks = getItemWrongMarksCount(item.id);
+      const isMastered = state.mastered.has(item.id);
+
+      const badgeSlot = document.getElementById('fm-status-badges');
+      if (badgeSlot) {
+        badgeSlot.innerHTML =
+          (wrongMarks > 0 ? `<span class="badge badge-warn">错点 ${wrongMarks}</span>` : '') +
+          (isMastered && wrongMarks === 0 ? '<span class="badge badge-pass">已过</span>' : '');
+      }
+
+      const hintEl = document.getElementById('fm-state-hint');
+      if (hintEl) {
+        hintEl.textContent = state.onlyWrong && wrongMarks > 0
+          ? '错题模式：仅重测黄边错点'
+          : '点1下揭晓 · 再点变荧光黄入错题';
+      }
+
+      const toggleEl = document.getElementById('toggle-all-cloze');
+      if (toggleEl) {
+        toggleEl.textContent = state.fmAllOpen ? '全部遮住' : '全部揭晓';
+      }
+
+      const btn = document.getElementById('fm-main-btn');
+      if (btn) {
+        if (wrongMarks > 0) {
+          btn.className = 'btn btn-warn';
+          btn.textContent = `保留 ${wrongMarks} 处错点 · 下一题`;
+          btn.dataset.action = 'keep';
+        } else {
+          btn.className = 'btn btn-primary';
+          btn.textContent = '能默写 · 下一题';
+          btn.dataset.action = 'pass';
+        }
+      }
+
+      updateChromeMetrics();
+    }
+
+    function renderFeynman(stage, item, idx, list, animate) {
+      initFeynmanCardView(item);
+
+      stage.innerHTML = `<div class="card-wrap ${animate ? 'card-enter' : ''}">
+        <div class="card">
+          <div class="meta-row">
+            <div class="meta-left">
+              <span>${escapeHtml(item.chapter)} · ${escapeHtml(item.qType)}</span>
+              <span id="fm-status-badges" style="display:inline-flex;gap:5px;align-items:center"></span>
+            </div>
+            ${pagerHtml(idx, list.length)}
+          </div>
+
+          <div class="fm-q">${escapeHtml(item.question)}</div>
+
+          <div class="fm-tools">
+            <span id="fm-state-hint" class="fm-state-hint"></span>
+            <button type="button" id="toggle-all-cloze" class="fm-toggle"></button>
+          </div>
+
+          <div id="cloze-body" class="fm-body">
+            ${renderCloze(item)}
+          </div>
+        </div>
+
+        <div class="sticky-actions">
+          <div class="actions cols-1">
+            <button type="button" id="fm-main-btn" class="btn btn-primary"></button>
+          </div>
+        </div>
+      </div>`;
+
+      bindPager(stage, list);
+      updateFeynmanLocalUI(item);
+
+      const bodyEl = document.getElementById('cloze-body');
+      bodyEl.querySelectorAll('[data-cloze]').forEach(el => {
+        el.onclick = () => {
+          const k = el.dataset.cloze;
+          const cur = state.fmViewState[k] || 'hidden';
+
+          if (cur === 'hidden') {
+            state.fmViewState[k] = 'revealed';
+            if (state.onlyWrong && state.fmMarks.has(k)) {
+              state.fmMarks.delete(k);
+              syncFeynmanWrongSet(item.id);
+              persist();
+            }
+          } else if (cur === 'revealed' || cur === 'soft-open') {
+            state.fmViewState[k] = 'yellow';
+            state.fmMarks.add(k);
+            syncFeynmanWrongSet(item.id);
+            persist();
+          } else {
+            state.fmViewState[k] = 'hidden';
+            state.fmMarks.delete(k);
+            syncFeynmanWrongSet(item.id);
+            persist();
+          }
+
+          el.className = getClozeClass(k);
+          updateFeynmanLocalUI(item);
+        };
+      });
+
+      document.getElementById('toggle-all-cloze').onclick = () => {
+        state.fmAllOpen = !state.fmAllOpen;
+        const keys = getFeynmanClozeKeys(item);
+        keys.forEach(k => {
+          state.fmViewState[k] = state.fmAllOpen
+            ? (state.fmMarks.has(k) ? 'yellow' : 'revealed')
+            : 'hidden';
+        });
+        bodyEl.querySelectorAll('[data-cloze]').forEach(el => {
+          el.className = getClozeClass(el.dataset.cloze);
+        });
+        updateFeynmanLocalUI(item);
+      };
+
+      document.getElementById('fm-main-btn').onclick = (e) => {
+        if (e.currentTarget.dataset.action === 'keep') {
+          syncFeynmanWrongSet(item.id);
+          persist();
+          stepIndex(1, getFilteredList());
+        } else {
+          judgeItem(item, true);
+        }
+      };
+    }
+
+    // ==================== Mode 3: Single / Multi-Choice Quiz (zero flash) ====================
+    function renderQuiz(stage, item, idx, list, animate) {
+      const isMulti = Array.isArray(item.answer);
+      const ansSet = new Set(isMulti ? item.answer : [item.answer]);
+      const answered = state.pqSelected !== null;
+      const isWrong = state.wrong.has(item.id);
+      const isMastered = state.mastered.has(item.id);
+
+      stage.innerHTML = `<div class="card-wrap ${animate ? 'card-enter' : ''}">
+        <div class="card">
+          <div class="meta-row">
+            <div class="meta-left">
+              <span>${escapeHtml(item.chapter)} · ${escapeHtml(item.tag)}</span>
+              ${isMulti ? '<span class="badge badge-multi">多选</span>' : ''}
+              <span id="pq-status-badges" style="display:inline-flex;gap:5px;align-items:center">
+                ${isWrong ? '<span class="badge badge-wrong">错题</span>' : ''}
+                ${isMastered ? '<span class="badge badge-pass">已过</span>' : ''}
+              </span>
+            </div>
+            ${pagerHtml(idx, list.length)}
+          </div>
+
+          <div class="pq-q">${escapeHtml(item.question)}</div>
+
+          <div id="pq-opts" class="opts">
+            ${item.options.map((opt, i) => {
+              let cls = 'opt-btn';
+              if (answered) {
+                const picked = isMulti ? state.pqSelected.includes(i) : state.pqSelected === i;
+                if (ansSet.has(i) && picked) cls += ' correct';
+                else if (ansSet.has(i) && !picked) cls += (isMulti ? ' missed' : ' correct');
+                else if (picked) cls += ' wrong';
+                else cls += ' dim';
+              } else if (isMulti && state.pqMultiPicks.has(i)) {
+                cls += ' selected';
+              }
+              return `<button type="button" data-opt="${i}" class="${cls}">
+                <span class="opt-key">${String.fromCharCode(65 + i)}.</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+
+          <div id="pq-compare" class="compare-box ${answered ? '' : 'is-hidden'}">
+            ${item.compare.map(([k, v]) => `
+              <div class="compare-row">
+                <span class="compare-k">${escapeHtml(k)}</span>
+                <span class="compare-v">${escapeHtml(v)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        ${isMulti ? `<div id="pq-submit-wrap" class="sticky-actions ${answered ? 'is-hidden' : ''}">
+          <div class="actions cols-1">
+            <button type="button" id="pq-submit" class="btn btn-primary" ${state.pqMultiPicks.size ? '' : 'style="opacity:0.5"'}>
+              ${state.pqMultiPicks.size ? `确认提交（已选 ${state.pqMultiPicks.size} 项）` : '请点选所有正确项'}
+            </button>
+          </div>
+        </div>` : ''}
+
+        <div id="pq-actions" class="sticky-actions ${answered ? '' : 'is-hidden'}">
+          <div class="actions cols-1">
+            <button type="button" id="pq-next" class="btn btn-primary">下一题</button>
+          </div>
+        </div>
+      </div>`;
+
+      bindPager(stage, list);
+
+      const optBtns = [...document.getElementById('pq-opts').querySelectorAll('[data-opt]')];
+      const finalizeAnswer = (pickedArr) => {
+        state.pqSelected = isMulti ? pickedArr : pickedArr[0];
+        const ok = pickedArr.length === ansSet.size && pickedArr.every(x => ansSet.has(x));
+        if (ok) {
+          state.mastered.add(item.id);
+          state.wrong.delete(item.id);
+        } else {
+          state.wrong.add(item.id);
+          state.mastered.delete(item.id);
+        }
+        persist();
+
+        const pickSet = new Set(pickedArr);
+        optBtns.forEach((b, i) => {
+          if (ansSet.has(i) && pickSet.has(i)) b.className = 'opt-btn correct';
+          else if (ansSet.has(i) && !pickSet.has(i)) b.className = isMulti ? 'opt-btn missed' : 'opt-btn correct';
+          else if (pickSet.has(i)) b.className = 'opt-btn wrong';
+          else b.className = 'opt-btn dim';
+        });
+        const badges = document.getElementById('pq-status-badges');
+        if (badges) {
+          badges.innerHTML = ok
+            ? '<span class="badge badge-pass">已过</span>'
+            : '<span class="badge badge-wrong">错题</span>';
+        }
+        const subWrap = document.getElementById('pq-submit-wrap');
+        if (subWrap) subWrap.classList.add('is-hidden');
+        const cmp = document.getElementById('pq-compare');
+        if (cmp) { cmp.classList.remove('is-hidden'); cmp.classList.add('reveal-anim'); }
+        const act = document.getElementById('pq-actions');
+        if (act) { act.classList.remove('is-hidden'); act.classList.add('reveal-anim'); }
+        updateChromeMetrics();
+      };
+
+      optBtns.forEach(btn => {
+        btn.onclick = () => {
+          if (state.pqSelected !== null) return;
+          const pick = Number(btn.dataset.opt);
+          if (!isMulti) {
+            finalizeAnswer([pick]);
+          } else {
+            if (state.pqMultiPicks.has(pick)) {
+              state.pqMultiPicks.delete(pick);
+              btn.className = 'opt-btn';
+            } else {
+              state.pqMultiPicks.add(pick);
+              btn.className = 'opt-btn selected';
+            }
+            const subBtn = document.getElementById('pq-submit');
+            if (subBtn) {
+              const n = state.pqMultiPicks.size;
+              subBtn.style.opacity = n ? '1' : '0.5';
+              subBtn.textContent = n ? `确认提交（已选 ${n} 项）` : '请点选所有正确项';
+            }
+          }
+        };
+      });
+
+      const subBtn = document.getElementById('pq-submit');
+      if (subBtn) {
+        subBtn.onclick = () => {
+          if (state.pqSelected !== null || state.pqMultiPicks.size === 0) return;
+          finalizeAnswer([...state.pqMultiPicks].sort((a, b) => a - b));
+        };
+      }
+
+      document.getElementById('pq-next').onclick = () => {
+        const nextList = getFilteredList();
+        state.pqSelected = null;
+        state.pqMultiPicks = new Set();
+        if (nextList.length > 0) {
+          const removed = state.onlyWrong && !state.wrong.has(item.id);
+          state.index[state.mode] = removed
+            ? state.index[state.mode] % nextList.length
+            : (state.index[state.mode] + 1) % nextList.length;
+        }
+        renderAll(true);
+      };
+    }
+
+    // ==================== Spotlight + Glassmorphism Onboarding ====================
+    const tourState = { active: false, step: 0, restoreMode: null, restoreWrong: false, restoreTier: null };
+
+    function buildTourSteps() {
+      const t0 = TIERS[0] || { label: '60% 掌握' };
+      const t1 = TIERS[1] || { label: '80% 熟悉' };
+      const t2 = TIERS[2] || { label: '90% 了解' };
+      const steps = [
+        {
+          selector: '#tier-row',
+          pad: 6,
+          radius: 12,
+          title: `先刷 ${t0.label}，分层递进`,
+          desc: `顶部按章节定向切换；建议先吃透「${t0.label}」高频必考点，再进阶 ${t1.label} 与 ${t2.label}。`
+        },
+        {
+          selector: '#bottom-nav',
+          pad: 2,
+          radius: 14,
+          title: '三种主动提取模式自由切换',
+          desc: `碎片时间轻点「${MODE_LABELS.flashcard || '题眼闪卡'}」看要点，大题与术语用「${MODE_LABELS.feynman || '涂黑费曼'}」，客观题直刷 ${QUIZ_ITEMS.length} 道「${MODE_LABELS.quiz || '题库刷题'}」。`
+        }
+      ];
+      if (FEYNMAN_ITEMS.length > 0) {
+        steps.push({
+          selector: '#cloze-body',
+          pad: 8,
+          radius: 14,
+          beforeShow: () => {
+            state.onlyWrong = false;
+            state.chapter = ALL_CHAPTER;
+            state.tier = TIERS[TIERS.length - 1].id;
+            state.mode = 'feynman';
+            state.fmCardInitId = null;
+            renderAll(false);
+          },
+          title: '涂黑三态 · 0 闪白精准标错',
+          desc: '默背答案后点 1 下揭晓；背错了再点 1 下亮起 <span class="pill-y">荧光黄</span> 自动入错题；再点 1 下回黑块。'
+        });
+      }
+      steps.push({
+        selector: '#wrong-filter-btn',
+        pad: 5,
+        radius: 999,
+        title: '错题开关 · 只重考标黄错点',
+        desc: '开启「错题」二刷费曼题时，会背的空默认敞开，只把荧光黄错点收成黄边黑块定向重测。点旁边的 ? 可随时重播。'
+      });
+      return steps;
+    }
+
+    const TOUR_STEPS = buildTourSteps();
+
+    function positionTour() {
+      if (!tourState.active) return;
+      const step = TOUR_STEPS[tourState.step];
+      const target = document.querySelector(step.selector);
+      const spot = document.getElementById('tour-spot');
+      const card = document.getElementById('tour-card');
+      if (!target) return;
+
+      const rect = target.getBoundingClientRect();
+      const pad = step.pad ?? 6;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      const sLeft = Math.max(6, rect.left - pad);
+      const sTop = Math.max(6, rect.top - pad);
+      const sWidth = Math.min(vw - 12, rect.width + pad * 2);
+      const sHeight = Math.min(vh - 12, Math.min(rect.height + pad * 2, vh * 0.44));
+
+      spot.style.left = `${sLeft}px`;
+      spot.style.top = `${sTop}px`;
+      spot.style.width = `${sWidth}px`;
+      spot.style.height = `${sHeight}px`;
+      spot.style.borderRadius = `${step.radius || 14}px`;
+
+      const cardRect = card.getBoundingClientRect();
+      const cardH = cardRect.height || 180;
+      const cardW = cardRect.width || Math.min(332, vw - 28);
+      const spaceBelow = vh - (sTop + sHeight);
+      const spaceAbove = sTop;
+
+      let cTop;
+      if (spaceBelow >= cardH + 22) {
+        cTop = sTop + sHeight + 14;
+      } else if (spaceAbove >= cardH + 22) {
+        cTop = sTop - cardH - 14;
+      } else {
+        cTop = Math.max(16, Math.min(vh - cardH - 16, (vh - cardH) / 2));
+      }
+      const cLeft = Math.max(14, Math.min(vw - cardW - 14, (vw - cardW) / 2));
+      card.style.top = `${cTop}px`;
+      card.style.left = `${cLeft}px`;
+    }
+
+    function renderTourStep() {
+      const step = TOUR_STEPS[tourState.step];
+      if (step.beforeShow) step.beforeShow();
+
+      document.getElementById('tour-step-pill').textContent = `${tourState.step + 1} / ${TOUR_STEPS.length}`;
+      document.getElementById('tour-title').textContent = step.title;
+      document.getElementById('tour-desc').innerHTML = step.desc;
+      document.getElementById('tour-prev').style.display = tourState.step === 0 ? 'none' : 'inline-block';
+      document.getElementById('tour-next').textContent =
+        tourState.step === TOUR_STEPS.length - 1 ? '开始刷分' : '下一步';
+      document.getElementById('tour-dots').innerHTML = TOUR_STEPS.map((_, i) =>
+        `<span class="tour-dot ${i === tourState.step ? 'active' : ''}"></span>`
+      ).join('');
+
+      requestAnimationFrame(() => positionTour());
+    }
+
+    function startTour() {
+      tourState.active = true;
+      tourState.step = 0;
+      tourState.restoreMode = state.mode;
+      tourState.restoreWrong = state.onlyWrong;
+      tourState.restoreTier = state.tier;
+      document.getElementById('tour-root').classList.add('open');
+      renderTourStep();
+    }
+
+    function endTour() {
+      tourState.active = false;
+      state.tourDone = true;
+      document.getElementById('tour-root').classList.remove('open');
+      if (tourState.restoreMode) {
+        state.mode = tourState.restoreMode;
+        state.onlyWrong = tourState.restoreWrong;
+        state.tier = tourState.restoreTier;
+        state.fmCardInitId = null;
+      }
+      persist();
+      renderAll(false);
+    }
+
+    document.getElementById('tour-skip').onclick = endTour;
+    document.getElementById('tour-blocker').onclick = () => {
+      if (tourState.step < TOUR_STEPS.length - 1) {
+        tourState.step++;
+        renderTourStep();
+      } else {
+        endTour();
+      }
+    };
+    document.getElementById('tour-prev').onclick = () => {
+      if (tourState.step > 0) {
+        tourState.step--;
+        renderTourStep();
+      }
+    };
+    document.getElementById('tour-next').onclick = () => {
+      if (tourState.step < TOUR_STEPS.length - 1) {
+        tourState.step++;
+        renderTourStep();
+      } else {
+        endTour();
+      }
+    };
+    window.addEventListener('resize', positionTour);
+
+    document.addEventListener('keydown', (e) => {
+      if (tourState.active) {
+        if (e.key === 'Escape') endTour();
+        else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+          if (tourState.step < TOUR_STEPS.length - 1) { tourState.step++; renderTourStep(); }
+          else endTour();
+        } else if (e.key === 'ArrowLeft' && tourState.step > 0) {
+          tourState.step--; renderTourStep();
+        }
+        return;
+      }
+      const list = getFilteredList();
+      if (!list.length) return;
+      if (e.key === 'ArrowLeft') {
+        stepIndex(-1, list);
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        stepIndex(1, list);
+        return;
+      }
+      if (state.mode !== 'flashcard') return;
+      const item = list[state.index.flashcard % list.length];
+      if (e.code === 'Space') {
+        e.preventDefault();
+        const card = document.getElementById('fc-card');
+        if (!state.fcRevealed && card) card.click();
+      } else if (state.fcRevealed && e.key === '1') {
+        judgeItem(item, false);
+      } else if (state.fcRevealed && e.key === '2') {
+        judgeItem(item, true);
+      }
+    });
+
+    function renderAll(animate = false) {
+      renderChrome();
+      renderStage(animate);
+    }
+
+    renderAll(false);
+    if (!state.tourDone) {
+      setTimeout(startTour, 260);
+    }
+  </script>
+</body>
+</html>

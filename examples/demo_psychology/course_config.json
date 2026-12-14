@@ -1,0 +1,46 @@
+{
+  "course_slug": "cog_psych_demo",
+  "course_title": "认知心理学导论 · 分层刷分",
+  "short_title": "认知心理",
+  "course_subtitle": "60% 掌握 → 80% 熟悉 → 90% 了解",
+  "version": "v1",
+  "lang": "zh-CN",
+  "deploy_dir": "deploy",
+  "footer_note": "iPhone 点 Safari 底部「分享 → 添加到主屏幕」即可全屏离线刷题",
+  "tiers": [
+    { "id": 60, "label": "60% 掌握", "short": "掌握" },
+    { "id": 80, "label": "80% 熟悉", "short": "熟悉" },
+    { "id": 90, "label": "90% 了解", "short": "了解" }
+  ],
+  "mode_labels": {
+    "flashcard": "题眼闪卡",
+    "feynman": "涂黑费曼",
+    "quiz": "题库刷题",
+    "flashcard_short": "闪卡",
+    "feynman_short": "费曼",
+    "quiz_short": "题库"
+  },
+  "modules": [
+    {
+      "num": "01",
+      "name": "注意与记忆",
+      "ver": "v1",
+      "slug": "memory",
+      "data_file": "./memory_data.json",
+      "out_file": "memory.html",
+      "tags": ["选择性注意", "工作记忆", "加工水平", "遗忘曲线"],
+      "icon": ""
+    },
+    {
+      "num": "02",
+      "name": "思维与决策",
+      "ver": "v1",
+      "slug": "decision",
+      "data_file": "./decision_data.json",
+      "out_file": "decision.html",
+      "tags": ["双加工理论", "三大启发式", "证实偏差", "框架效应"],
+      "icon": ""
+    }
+  ],
+  "upcoming": ["语言与表征", "问题解决与创造力"]
+}
