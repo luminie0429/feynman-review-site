@@ -11,3 +11,6 @@
   - `references/`: `data_schema_v1.md`, `quiz_standardization_v2.md`, `fact_check_protocol_v1.md`, `github_pages_deploy_guide.md`.
   - `examples/demo_psychology/`: 100% synthetic public-domain Cognitive Psychology demo (2 modules, 18 items) for zero-privacy-leak verification and visual showcase.
   - `assets/`: `site_showcase.png` (4-screen EN-annotated skinless Light/Dark showcase) and `showcase_nursing_cn.png` (4-screen ZH-annotated real-world 8-module skinned production showcase).
+
+## v1.0.1 (2026-12-14)
+- **License Update**: Switched repository license from MIT to **CC BY-NC-SA 4.0 (Attribution-NonCommercial-ShareAlike 4.0 International)** to keep the skill free for students and non-profit sharing while prohibiting commercial reselling or paid bundling. Updated `LICENSE`, bilingual README badges & sections, and both showcase poster footers.

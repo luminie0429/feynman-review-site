@@ -2,7 +2,7 @@
 
 **English** | [简体中文](./README_CN.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-191C22.svg)](./LICENSE)
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-191C22.svg)](./LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-v1.0.0-D64531.svg)](./SKILL.md)
 [![Offline HTML](https://img.shields.io/badge/Output-Zero--Dependency_HTML-2B547E.svg)](#core-features)
 
@@ -111,7 +111,7 @@ Simply point each module's `"icon"` field in `course_config.json` to your transp
 feynman-review-site/
 ├── SKILL.md                                  # Core Agent Skill instructions (EN + ZH triggers)
 ├── README.md / README_CN.md                  # Bilingual documentation
-├── LICENSE                                   # MIT License
+├── LICENSE                                   # CC BY-NC-SA 4.0 (Non-Commercial)
 ├── requirements.txt                          # pymupdf, python-pptx (for slide extraction)
 ├── assets/
 │   ├── site_showcase.png                     # 4-screen skinless Light & Dark showcase (EN)
@@ -135,4 +135,10 @@ feynman-review-site/
 
 ## License
 
-Released under the [MIT License](./LICENSE). Contributions, subject-specific presets, and feedback are warmly welcome.
+Released under **[CC BY-NC-SA 4.0 (Attribution-NonCommercial-ShareAlike 4.0 International)](./LICENSE)**.
+
+- **Free for personal study, students, and non-profit sharing** (with attribution to `luminie0429`).
+- **Commercial use is prohibited** (no paid reselling, paid template bundles, or commercial courses without prior written permission).
+- Derivative distributions must carry the same **CC BY-NC-SA 4.0** license.
+
+Contributions, subject presets, and feedback are warmly welcome.

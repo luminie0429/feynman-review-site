@@ -2,7 +2,7 @@
 
 [English](./README.md) | **简体中文**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-191C22.svg)](./LICENSE)
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-191C22.svg)](./LICENSE)
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-v1.0.0-D64531.svg)](./SKILL.md)
 [![Offline HTML](https://img.shields.io/badge/Output-零依赖离线单页-2B547E.svg)](#核心特性)
 
@@ -116,7 +116,7 @@ python scripts/build_site.py examples/demo_psychology/course_config.json --versi
 feynman-review-site/
 ├── SKILL.md                                  # 核心 Agent Skill 指令（中英文双触发）
 ├── README.md / README_CN.md                  # 中英双语说明文档
-├── LICENSE                                   # MIT 开源协议
+├── LICENSE                                   # CC BY-NC-SA 4.0（署名-非商业-相同方式共享）
 ├── requirements.txt                          # pymupdf, python-pptx（课件提取依赖）
 ├── assets/
 │   ├── site_showcase.png                     # 无皮肤默认版四屏展示（英文注释）
@@ -138,6 +138,12 @@ feynman-review-site/
 
 ---
 
-## 开源协议
+## 许可协议
 
-基于 [MIT License](./LICENSE) 开源，欢迎提 Issue、PR 或分享你用这套工作流做出的复习站。
+本项目采用 **[CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享 4.0 国际）](./LICENSE)** 许可协议发布：
+
+- **允许**：同学、个人学习与非盈利社区免费下载、修改与自用（须保留署名 `luminie0429`）；
+- **禁止商用**：未经作者书面许可，禁止用于任何商业盈利场景（含闲鱼/小红书付费倒卖模板、商业培训机构课程打包、付费小程序或商业 SaaS 集成）；
+- **相同方式共享**：基于本项目的二次修改与再分发须沿用同一 **CC BY-NC-SA 4.0** 协议。
+
+欢迎提 Issue、PR 或分享你用这套工作流做出的复习站。
