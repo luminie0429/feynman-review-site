@@ -3,7 +3,7 @@
 **English** | [简体中文](./README_CN.md)
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-191C22.svg)](./LICENSE)
-[![Agent Skill](https://img.shields.io/badge/Agent_Skill-v1.0.0-D64531.svg)](./SKILL.md)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-v1.1.0-D64531.svg)](./SKILL.md)
 [![Offline HTML](https://img.shields.io/badge/Output-Zero--Dependency_HTML-2B547E.svg)](#core-features)
 
 An open-source **Agent Skill** that guides your AI assistant to turn lecture slides (`.pdf` / `.pptx`), course notes, and practice quizzes into a **mobile-first, zero-dependency, offline active-recall study website** — complete with tiered mastery (`60% → 80% → 90%`), 3-state Feynman cloze highlighting, synced Light/Dark mode, and free GitHub Pages hosting.
@@ -23,7 +23,7 @@ Most students trying to cram dense final exams with AI end up with either messy 
   1. **Active Flashcards**: Clean front prompt + subtle progress-linked hint → tap anywhere for in-place reveal with vermilion-highlighted key points and sticky one-handed buttons.
   2. **3-State Feynman Cloze**: Tap 1 to reveal → Tap 2 to mark **fluorescent yellow** (automatically added to Wrong set) → Tap 3 to re-mask. In Wrong-Only mode, mastered blanks stay softly open and only yellow weak spots re-mask for surgical re-testing.
   3. **Single & Multi-Select Quiz**: Parses standardized Chinese or English Markdown quiz banks with L0–L4 quality auditing, instant in-place grading, and concise 2-line comparison tables.
-- **Attention Hygiene & Synced Light/Dark UI**: 70/22/8 Bone Paper Light & Deep Charcoal Dark theme, pre-paint zero-flash hydration, Apple liquid-glass sun/moon pill toggle, and a 4-step Spotlight onboarding tour (with subtle `?` replay) replacing permanent clutter.
+- **Attention Hygiene, Breakpoint Resume & Synced Light/Dark UI**: 70/22/8 Bone Paper Light & Deep Charcoal Dark theme, pre-paint zero-flash hydration, Apple liquid-glass sun/moon pill toggle, a 4-step Spotlight onboarding tour (with subtle `?` replay), and **full breakpoint resume** across modes, chapters, tiers, and modules (never lose your exact question on an accidental tab tap or browser reload).
 - **100% Free Cross-Device Deployment**: Pure static HTML + `localStorage` persistence that deploys cleanly to **GitHub Pages** and opens full-screen on iOS Safari (*Add to Home Screen*), Android browsers, and WeChat.
 
 ---

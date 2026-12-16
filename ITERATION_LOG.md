@@ -14,3 +14,10 @@
 
 ## v1.0.1 (2026-12-14)
 - **License Update**: Switched repository license from MIT to **CC BY-NC-SA 4.0 (Attribution-NonCommercial-ShareAlike 4.0 International)** to keep the skill free for students and non-profit sharing while prohibiting commercial reselling or paid bundling. Updated `LICENSE`, bilingual README badges & sections, and both showcase poster footers.
+
+## v1.1.0 (2026-12-16)
+- **Motivation**: Real student feedback from live exam review showed that accidentally tapping another bottom mode tab (e.g., Quiz Q6 → Feynman → back to Quiz) or switching between modules via the hub reset the question counter back to Q1, breaking study flow.
+- **Upgrade (`templates/template_v3.html`)**:
+  - Added **Full Breakpoint Resume** via a `positions` map inside each module's existing `localStorage` entry (`N/W|mode|chapter|tier -> item.id`), preserving exact card position across accidental mode taps, chapter/tier switches, wrong-only toggles, cross-module hub navigation, and browser reloads;
+  - Added **Smart First-Resume**: when entering a bucket with no saved position yet, automatically jumps to the first unmastered card while keeping 100% backward compatibility with existing saved progress;
+  - Protected saved positions while the Spotlight onboarding tour is active and restored chapter/tier/mode cleanly on tour exit; added `pagehide` safety persistence.

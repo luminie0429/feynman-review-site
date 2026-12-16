@@ -1,7 +1,7 @@
 ---
 name: feynman-review-site
 description: >-
-  Feynman Review Site Builder Skill (v1.0) / 费曼分层刷分复习网站构建 Skill。
+  Feynman Review Site Builder Skill (v1.1) / 费曼分层刷分复习网站构建 Skill。
   Trigger whenever the user asks to turn lecture slides (PDF/PPTX), textbooks, notes,
   or quiz banks into a mobile-first, zero-dependency, offline active-recall study website
   with tiered mastery (60% / 80% / 90%), flashcards, 3-state Feynman cloze highlighting,
@@ -12,7 +12,7 @@ description: >-
   或“复刻这套期末复习网页”时触发。自动跟随用户语言（中文或英文）交互。
 ---
 
-# Feynman Review Site Builder (`feynman-review-site` v1.0)
+# Feynman Review Site Builder (`feynman-review-site` v1.1)
 
 Build a **mobile-first, zero-dependency, offline active-recall study website** from any course's lecture slides (`.pdf` / `.pptx`), notes, and quiz banks — engineered for effortless one-handed review on iOS Safari, Android browsers, and WeChat, and deployable free to **GitHub Pages**.
 
@@ -43,6 +43,7 @@ Before extracting slides, briefly align with the user on subject fit so nobody w
    - **Zero clutter**: no permanent instruction banners or distracting dashboards on the study screen; first-time onboarding uses a **4-step Spotlight + Glassmorphism tour** with a subtle `?` replay button.
    - **Zero-flash in-place DOM updates**: tapping flashcard reveal, toggling 3-state Feynman cloze blocks, or picking MCQ options updates only the target nodes without rebuilding the card or jumping scroll position.
    - **3-State Precision Feynman Cloze**: Tap 1 → reveal; Tap 2 → mark **fluorescent yellow** & auto-add to Wrong set; Tap 3 → hide back to black. Reviewing in Wrong-Only mode leaves mastered blanks softly open and re-masks only yellow mistake points.
+   - **Full Breakpoint Resume**: Persists per-bucket (`mode|chapter|tier|wrong`) card IDs to `localStorage`, so accidental bottom-tab taps, chapter/tier switches, cross-module navigation via the hub, or browser reloads always land right back on the exact question where you left off (with smart first-resume jumping to the first unmastered card).
 3. **Clean Skinless 70/22/8 Light & Dark UI (Default)**:
    - Ships with a clean **70% Bone Paper (`#F3F1EC`) / 22% Charcoal Ink (`#191C22`) / 8% Signal Vermilion (`#D64531`)** Light palette and matched **Deep Charcoal (`#111317`)** Dark palette, synced across the hub and all module pages via a pre-paint `<head>` script and an Apple liquid-glass ☀️/🌙 toggle pill.
    - Zero image dependencies required out of the box. For medical/life-science users who later want visual art cards, `course_config.json` includes an optional `icon` slot natively compatible with [luminie0429/constructivist-medical-atlas](https://github.com/luminie0429/constructivist-medical-atlas).
