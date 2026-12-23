@@ -1,18 +1,20 @@
 ---
 name: feynman-review-site
 description: >-
-  Feynman Review Site Builder Skill (v1.1) / 费曼分层刷分复习网站构建 Skill。
+  Feynman Review Site Builder Skill (v2.0) / 费曼分层刷分复习网站构建 Skill。
   Trigger whenever the user asks to turn lecture slides (PDF/PPTX), textbooks, notes,
   or quiz banks into a mobile-first, zero-dependency, offline active-recall study website
-  with tiered mastery (60% / 80% / 90%), flashcards, 3-state Feynman cloze highlighting,
-  single/multi-choice quizzes, synced Light/Dark mode, and free GitHub Pages hosting.
+  with tiered mastery (60% / 80% / 90%), flashcards, 3-state Mineral-Blue 340ms Feynman cloze,
+  single/multi-choice quizzes, restrained micro-motion, Focused Daily Task Stream (`daily.html`),
+  Offline Mock Exam (`mock.html`), serverless `NR1` cross-device sync, configurable 70/22/8
+  Light/Dark editorial accents, and free GitHub Pages hosting.
   Supports single-AI execution across Antigravity, Claude Code, OpenAI Codex, and Cursor,
   plus an optional cross-AI fact-checking branch for high-stakes exams.
   当用户说“帮我把课件/PPT/题库做成手机复习网站”“搭建分层刷分网页”“生成费曼涂黑/闪卡/刷题 HTML”
   或“复刻这套期末复习网页”时触发。自动跟随用户语言（中文或英文）交互。
 ---
 
-# Feynman Review Site Builder (`feynman-review-site` v1.1)
+# Feynman Review Site Builder (`feynman-review-site` v2.0)
 
 Build a **mobile-first, zero-dependency, offline active-recall study website** from any course's lecture slides (`.pdf` / `.pptx`), notes, and quiz banks — engineered for effortless one-handed review on iOS Safari, Android browsers, and WeChat, and deployable free to **GitHub Pages**.
 
@@ -27,7 +29,7 @@ Before extracting slides, briefly align with the user on subject fit so nobody w
 | Fit Level | Subject Types | Why / Recommendation |
 | --- | --- | --- |
 | 🟢 **Best Fit** | Medicine, nursing, pharmacy, law, psychology, biology, history, politics, management, education, domain vocabulary / certification exams | High-density concept discrimination, threshold numbers, short-answer frameworks, and case reasoning shine with **Flashcards + 3-State Feynman Cloze + MCQ**. |
-| 🟡 **Partial Fit** | Computer science fundamentals (OS, Networks, DB), economics, finance theory | Great for definitions, protocols, trade-offs, and complexity tables; pair with separate coding or numerical problem sets. |
+| 🟡 **Partial Fit** | Formal logic, discrete math, CS fundamentals (OS, Networks, DB), economics, finance theory | Great for definitions, laws, symbolization, truth-table classification, proof-rule recall (with monospace ` ``` ` proof blocks & inline `<svg>` diagrams), and complexity tables; advise learners to keep scratch paper handy for full hand derivations. |
 | 🔴 **Not Recommended** | Calculus, linear algebra, multi-step physics derivations, live coding interviews | Multi-step symbolic derivation and debugging require pen-and-paper or an IDE; cloze cards alone will not build calculation fluency. |
 
 ---
@@ -42,7 +44,7 @@ Before extracting slides, briefly align with the user on subject fit so nobody w
 2. **Attention Hygiene & Zero-Flash Flow**:
    - **Zero clutter**: no permanent instruction banners or distracting dashboards on the study screen; first-time onboarding uses a **4-step Spotlight + Glassmorphism tour** with a subtle `?` replay button.
    - **Zero-flash in-place DOM updates**: tapping flashcard reveal, toggling 3-state Feynman cloze blocks, or picking MCQ options updates only the target nodes without rebuilding the card or jumping scroll position.
-   - **3-State Precision Feynman Cloze**: Tap 1 → reveal; Tap 2 → mark **fluorescent yellow** & auto-add to Wrong set; Tap 3 → hide back to black. Reviewing in Wrong-Only mode leaves mastered blanks softly open and re-masks only yellow mistake points.
+   - **3-State Precision Feynman Cloze**: Tap 1 → reveal in **Mineral Slate Blue** (`#2B547E` light / `#7AA2D4` dark with soft tint & bottom line, never plain black/gray so revealed scoring points pop from body text); Tap 2 → sweep **fluorescent yellow** (`340ms` ease-in-out S-curve left-to-right highlighter stroke) & auto-add to Wrong set; Tap 3 → hide back to black. Reviewing in Wrong-Only mode leaves mastered blanks softly open (`.soft-open`) and re-masks only yellow mistake points.
    - **Full Breakpoint Resume**: Persists per-bucket (`mode|chapter|tier|wrong`) card IDs to `localStorage`, so accidental bottom-tab taps, chapter/tier switches, cross-module navigation via the hub, or browser reloads always land right back on the exact question where you left off (with smart first-resume jumping to the first unmastered card).
 3. **Clean Skinless 70/22/8 Light & Dark UI (Default)**:
    - Ships with a clean **70% Bone Paper (`#F3F1EC`) / 22% Charcoal Ink (`#191C22`) / 8% Signal Vermilion (`#D64531`)** Light palette and matched **Deep Charcoal (`#111317`)** Dark palette, synced across the hub and all module pages via a pre-paint `<head>` script and an Apple liquid-glass ☀️/🌙 toggle pill.
@@ -122,5 +124,6 @@ python scripts/build_site.py "examples/demo_psychology/course_config.json" --ver
 - JSON & Quiz Markdown contract: [references/data_schema_v1.md](./references/data_schema_v1.md)
 - L0–L4 quiz cleaning & dual-layer audit workflow: [references/quiz_standardization_v2.md](./references/quiz_standardization_v2.md)
 - Optional high-stakes fact-checking protocol: [references/fact_check_protocol_v1.md](./references/fact_check_protocol_v1.md)
+- Optional closed-loop study extensions (daily task stream, 2-layer wrong debuff, offline mock exam, NR1 cross-device sync, micro-feedback invariants): [references/advanced_study_modules_v1.md](./references/advanced_study_modules_v1.md)
 - Free GitHub Pages deployment guide: [references/github_pages_deploy_guide.md](./references/github_pages_deploy_guide.md)
 - Skill version history: [ITERATION_LOG.md](./ITERATION_LOG.md)

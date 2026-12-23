@@ -3,10 +3,10 @@
 **English** | [简体中文](./README_CN.md)
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-191C22.svg)](./LICENSE)
-[![Agent Skill](https://img.shields.io/badge/Agent_Skill-v1.1.0-D64531.svg)](./SKILL.md)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-v2.0.0-D64531.svg)](./SKILL.md)
 [![Offline HTML](https://img.shields.io/badge/Output-Zero--Dependency_HTML-2B547E.svg)](#core-features)
 
-An open-source **Agent Skill** that guides your AI assistant to turn lecture slides (`.pdf` / `.pptx`), course notes, and practice quizzes into a **mobile-first, zero-dependency, offline active-recall study website** — complete with tiered mastery (`60% → 80% → 90%`), 3-state Feynman cloze highlighting, synced Light/Dark mode, and free GitHub Pages hosting.
+An open-source **Agent Skill** that guides your AI assistant to turn lecture slides (`.pdf` / `.pptx`), course notes, and practice quizzes into a **mobile-first, zero-dependency, offline active-recall study website** — complete with tiered mastery (`60% → 80% → 90%`), 340ms Mineral-Blue 3-state Feynman cloze, restrained micro-motion, Focused Daily Task Stream (`daily.html`), Offline Mock Exam (`mock.html`), serverless `NR1` cross-device sync, configurable 70/22/8 Light/Dark editorial accents, and free GitHub Pages hosting.
 
 ![feynman-review-site mobile showcase](./assets/site_showcase.png)
 
@@ -16,14 +16,18 @@ An open-source **Agent Skill** that guides your AI assistant to turn lecture sli
 
 Most students trying to cram dense final exams with AI end up with either messy Markdown walls or bloated web templates full of explanatory clutter and external CDN dependencies that break inside WeChat or iOS Safari.
 
-`feynman-review-site` packages a battle-tested workflow (refined across an 8-module, 860+ item closed-book medical final exam site) into a clean, subject-agnostic skill:
+`feynman-review-site` packages a battle-tested workflow (refined across 1,500+ closed-book medical & formal logic review items) into a clean, subject-agnostic engine:
 - **Zero-Token Local Extraction**: Parses `.pdf` and `.pptx` locally with `PyMuPDF` and `python-pptx`, preserving instructor red highlights (`🔴`), bold terms, tables, and frequent foreign vocabulary while exporting only garbled/scanned slides as PNGs.
 - **Anti-Perfectionist Tiering (`60% → 80% → 90%`)**: Lock down core exam points first, then layer differential comparisons and sprint details. Tier labels are fully customizable in `course_config.json`.
-- **Zero-Flash Active Recall Engine**:
-  1. **Active Flashcards**: Clean front prompt + subtle progress-linked hint → tap anywhere for in-place reveal with vermilion-highlighted key points and sticky one-handed buttons.
-  2. **3-State Feynman Cloze**: Tap 1 to reveal → Tap 2 to mark **fluorescent yellow** (automatically added to Wrong set) → Tap 3 to re-mask. In Wrong-Only mode, mastered blanks stay softly open and only yellow weak spots re-mask for surgical re-testing.
-  3. **Single & Multi-Select Quiz**: Parses standardized Chinese or English Markdown quiz banks with L0–L4 quality auditing, instant in-place grading, and concise 2-line comparison tables.
-- **Attention Hygiene, Breakpoint Resume & Synced Light/Dark UI**: 70/22/8 Bone Paper Light & Deep Charcoal Dark theme, pre-paint zero-flash hydration, Apple liquid-glass sun/moon pill toggle, a 4-step Spotlight onboarding tour (with subtle `?` replay), and **full breakpoint resume** across modes, chapters, tiers, and modules (never lose your exact question on an accidental tab tap or browser reload).
+- **Zero-Flash Active Recall Engine + Restrained Micro-Motion**:
+  1. **Active Flashcards**: Clean front prompt + subtle progress-linked hint → tap anywhere for in-place reveal with highlighted key points and sticky one-handed buttons.
+  2. **3-State Mineral-Blue Feynman Cloze**: Tap 1 to sweep reveal in **Mineral Slate Blue** (`340ms` ease-in-out S-curve highlighter stroke) → Tap 2 to sweep **fluorescent yellow** (auto-added to Wrong set) → Tap 3 to re-mask. Supports monospace ` ``` ` proof/table blocks with interactive cloze inside formal derivations, plus inline `<svg>` diagrams.
+  3. **Single & Multi-Select Quiz**: Parses standardized Chinese or English Markdown quiz banks with L0–L4 auditing, tactile press spring, emerald correct micro-burst, `±6.5px` wrong shake (with Windows `prefers-reduced-motion` gentle fallback), and silent **2-layer capped stubborn-wrong debuff** (`易错 ×N`).
+- **Closed-Loop Study System (New in `v2.0.0`)**:
+  - **Smart Daily Navigator & Focused Daily Task Stream (`daily.html`)**: Editable exam countdown, 4-pace selector (`轻松 / 常规 / 冲刺 / 休息`), non-flashcard daily quota, sequential module queue (`Quiz → Feynman`) with System-Cleared Interludes, live `min/s` countdown ETA, 4-tier zero-CDN Constructivist Canvas 2D confetti (25% / 50% / 75% / 100%), always-available `‹ 上一题` lookback with exact state restore, and desktop floating `484px` rounded dock.
+  - **Offline Full / Quick Mock Exam (`mock.html`)**: 100-pt full exam & 50-pt objective sprint prioritizing `wrong > unseen > mastered`, hidden chapter tags, auto-saved resume draft, **Teacher-Perspective Per-Point Subjective Grading** (zero lazy shortcut buttons), and idempotent writeback to chapter storage.
+  - **Serverless `NR1` Cross-Device Sync**: Native `CompressionStream('deflate-raw')` + Base64URL sync codes to merge progress between phone and laptop with zero backend or account login.
+- **Configurable 70/22/8 Light/Dark Accents & Breakpoint Resume**: Bone Paper Light & Deep Charcoal Dark palette with 5 built-in editorial accent presets (`vermilion`, `mineral-blue`, `terracotta`, `sage`, `indigo`, or custom HEX), pre-paint zero-flash hydration, Apple liquid-glass sun/moon pill toggle, 4-step Spotlight onboarding tour, and **full breakpoint resume** across modes, chapters, tiers, and modules.
 - **100% Free Cross-Device Deployment**: Pure static HTML + `localStorage` persistence that deploys cleanly to **GitHub Pages** and opens full-screen on iOS Safari (*Add to Home Screen*), Android browsers, and WeChat.
 
 ---
@@ -33,7 +37,7 @@ Most students trying to cram dense final exams with AI end up with either messy 
 | Fit | Subjects | Recommendation |
 | --- | --- | --- |
 | 🟢 **Best Fit** | Medicine, nursing, pharmacy, law, psychology, biology, history, politics, management, education, domain terminology & certification exams | High-density concept discrimination, thresholds, short-answer rubrics, and case reasoning shine with Flashcards + 3-State Feynman Cloze + MCQ. |
-| 🟡 **Partial Fit** | CS fundamentals (OS, Networks, Databases), economics, finance theory | Great for definitions, protocols, complexity, and trade-off comparisons; pair with separate coding or numerical problem sets. |
+| 🟡 **Partial Fit** | Formal logic, discrete math, CS fundamentals (OS, Networks, Databases), economics, finance theory | Great for definitions, laws, symbolization, proof-rule recall (`template_v4.html` supports monospace ` ``` ` proof blocks & inline `<svg>` diagrams), and trade-off comparisons; keep scratch paper handy for full hand derivations. |
 | 🔴 **Not Recommended** | Calculus, linear algebra, multi-step physics derivations, live coding interviews | Symbolic proofs and multi-step calculations belong on paper or in an IDE rather than cloze cards. |
 
 ---
@@ -117,13 +121,18 @@ feynman-review-site/
 │   ├── site_showcase.png                     # 4-screen skinless Light & Dark showcase (EN)
 │   └── showcase_nursing_cn.png               # Real-world skinned showcase (ZH, 8 modules / 863 items)
 ├── scripts/
+│   ├── frs_shared_v2.py                      # Accent presets, zero-CDN confetti, micro-motion & QA
 │   ├── extract_courseware.py                 # Local zero-token PDF/PPTX extractor + QA report
-│   ├── build_module_html.py                  # Strict module compiler + Markdown quiz parser
-│   └── build_site.py                         # Multi-module hub packager + ZIP generator
+│   ├── build_module_html.py                  # Strict v2.0 module compiler + Markdown quiz parser
+│   └── build_site.py                         # Hub + daily.html + mock.html packager + ZIP generator
 ├── templates/
-│   └── template_v3.html                      # Zero-flash 3-mode mobile HTML/CSS/JS engine
+│   ├── template_v4.html                      # v2.0 zero-flash 3-mode engine (340ms sweep, debuff, proofs/SVG)
+│   ├── daily_template_v2.html                # Focused Daily Task Stream (with ‹ 上一题 & floating dock)
+│   ├── mock_template_v2.html                 # Offline 100-pt / 50-pt Mock Exam (teacher-view grading)
+│   └── template_v3.html                      # Legacy v1.1 template preserved for compatibility
 ├── references/
 │   ├── data_schema_v1.md                     # Module JSON, `{{...}}` markup & site config spec
+│   ├── advanced_study_modules_v1.md          # Closed-loop daily/mock/debuff/NR1 invariants spec
 │   ├── quiz_standardization_v2.md            # L0–L4 quiz cleaning & dual-layer audit workflow
 │   ├── fact_check_protocol_v1.md             # Optional A/B-class high-stakes verification prompt
 │   └── github_pages_deploy_guide.md          # Beginner-friendly GitHub Pages + iOS PWA guide

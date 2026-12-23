@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="考前模拟卷" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem(__THEME_KEY_JSON__);
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.dataset.theme = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.dataset.theme = 'dark';
+        } else {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <title>__PAGE_TITLE__</title>
+  <style>
+    :root {
+      --page-bg: #F3F1EC;
+      --surface: #FCFBF8;
+      --fg: #191C22;
+      --muted: #5C6573;
+      --border: rgba(25, 28, 34, 0.09);
+      --secondary: #EAE6DE;
+      --accent: __ACCENT_LIGHT__;
+      --accent-soft: __ACCENT_SOFT_LIGHT__;
+      --info: #2B547E;
+      --info-soft: rgba(43, 84, 126, 0.11);
+      --error: #D64531;
+      --error-soft: rgba(214, 69, 49, 0.10);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #B45309;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --yellow-bg: #FEF08A;
+      --yellow-fg: #713F12;
+      --yellow-bd: #EAB308;
+      --shadow: 0 2px 10px rgba(25, 28, 34, 0.045);
+      --glass-rim: rgba(255, 255, 255, 0.92);
+    }
+    :root[data-theme="dark"] {
+      --page-bg: #111317;
+      --surface: #1A1D23;
+      --fg: #F0EFEA;
+      --muted: #98A1AE;
+      --border: rgba(240, 239, 234, 0.095);
+      --secondary: #252A34;
+      --accent: __ACCENT_DARK__;
+      --accent-soft: __ACCENT_SOFT_DARK__;
+      --info: #7AA2D4;
+      --info-soft: rgba(122, 162, 212, 0.16);
+      --error: #EF6B58;
+      --error-soft: rgba(239, 107, 88, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --yellow-bg: rgba(250, 204, 21, 0.24);
+      --yellow-fg: #FEF08A;
+      --yellow-bd: rgba(250, 204, 21, 0.72);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+      --glass-rim: rgba(255, 255, 255, 0.11);
+    }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--page-bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Cambria Math", "STIX Two Math", "Segoe UI Symbol", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh; min-height: 100dvh;
+    }
+    button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+    .app { max-width: 512px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 25;
+      background: color-mix(in srgb, var(--page-bg) 90%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .top-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .icon-back {
+      width: 30px; height: 30px; border-radius: 999px;
+      background: var(--secondary); color: var(--fg);
+      font-size: 17px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; flex-shrink: 0; line-height: 1;
+    }
+    .top-title { font-size: 14.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .timer-pill {
+      font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--accent);
+    }
+
+    .stage { flex: 1; padding: 14px 14px 108px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 17px; padding: 16px 15px; box-shadow: var(--shadow);
+    }
+    .hero-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase; margin-bottom: 5px; }
+    .hero-title { font-size: 20px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.01em; }
+    .hero-sub { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 0; }
+
+    .mode-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 4px; }
+    .paper-opt {
+      text-align: left; padding: 15px; border-radius: 15px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .paper-opt.featured { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .po-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .po-name { font-size: 15.5px; font-weight: 750; }
+    .po-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .po-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+    .resume-banner {
+      padding: 13px 14px; border-radius: 14px;
+      background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .rb-txt { font-size: 13px; font-weight: 650; color: var(--fg); line-height: 1.4; }
+    .rb-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .rb-btn { padding: 8px 13px; border-radius: 10px; background: var(--accent); color: #FCFBF8; font-size: 12.5px; font-weight: 700; flex-shrink: 0; }
+
+    /* Exam UI */
+    .sheet-bar { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .sheet-bar::-webkit-scrollbar { display: none; }
+    .q-dot {
+      flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+      background: var(--secondary); color: var(--muted); border: 1px solid transparent;
+    }
+    .q-dot.cur { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+    .q-dot.ans { background: var(--fg); color: var(--surface); }
+    .q-dot.ok { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .q-dot.err { background: var(--error-soft); color: var(--error); border-color: var(--error); }
+    .q-dot.part { background: var(--warn-soft); color: var(--warn); border-color: var(--yellow-bd); }
+
+    .q-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .q-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+    .q-stem { font-size: 15px; font-weight: 650; line-height: 1.58; margin-bottom: 12px; white-space: pre-line; }
+    .inline-svg-wrap {
+      margin: 6px 0 12px; padding: 10px; border-radius: 12px;
+      background: var(--page-bg); border: 1px solid var(--border);
+      display: flex; justify-content: center; align-items: center; overflow-x: auto;
+    }
+    .inline-svg-wrap svg { max-width: 100%; height: auto; display: block; color: var(--fg); }
+
+    .opt-list { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      width: 100%; text-align: left; font-size: 14px; line-height: 1.46;
+      padding: 11px 12px; min-height: 46px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--page-bg); color: var(--fg);
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .opt-key { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; opacity: 0.65; flex-shrink: 0; font-weight: 600; }
+    .opt-btn.selected { background: var(--info-soft); border-color: var(--info); color: var(--info); font-weight: 650; }
+    .opt-btn.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 650; }
+    .opt-btn.wrong { background: var(--error-soft); border-color: var(--error); color: var(--error); }
+    .opt-btn.missed { background: var(--warn-soft); border-color: var(--yellow-bd); color: var(--warn); }
+
+    .draft-area {
+      width: 100%; min-height: 126px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--page-bg); color: var(--fg);
+      font: inherit; font-size: 14px; line-height: 1.6; resize: vertical;
+    }
+    .draft-area:focus { outline: none; border-color: var(--accent); }
+    .draft-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+
+    /* Teacher-Perspective Rubric Grading */
+    .rubric-box { font-size: 14px; line-height: 1.85; }
+    .rubric-box p { margin: 0 0 5px; }
+    .proof-block {
+      margin: 8px 0; padding: 10px 12px; border-radius: 10px;
+      background: var(--page-bg); border: 1px solid var(--border);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, "Cascadia Mono", "Segoe UI Symbol", "PingFang SC", monospace;
+      font-size: 13px; line-height: 1.72; white-space: pre-wrap; word-break: break-word; overflow-x: auto;
+    }
+    .rubric-pt {
+      display: inline; padding: 2px 7px; margin: 0 2px; border-radius: 6px;
+      cursor: pointer; font-weight: 700; transition: all 0.16s ease;
+      background: var(--secondary); color: var(--fg);
+      border-bottom: 2px dashed var(--muted);
+    }
+    .rubric-pt.hit {
+      background: var(--success-soft); color: var(--success);
+      border-bottom: 2px solid var(--success);
+    }
+    .rubric-pt.miss {
+      background: var(--yellow-bg); color: var(--yellow-fg);
+      border-bottom: 2px solid var(--yellow-bd);
+    }
+    .rubric-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; padding: 8px 10px; border-radius: 10px;
+      background: var(--page-bg); font-size: 12px;
+    }
+    .red-ink { color: var(--error); font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
+    .user-draft-echo {
+      margin-bottom: 10px; padding: 9px 11px; border-radius: 10px;
+      background: var(--page-bg); border-left: 3px solid var(--info);
+      font-size: 13px; color: var(--muted); white-space: pre-wrap;
+    }
+
+    /* Report */
+    .score-hero { text-align: center; padding: 22px 16px; }
+    .score-big { font-size: 46px; font-weight: 850; letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .score-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .wb-row {
+      display: flex; align-items: center; gap: 9px; margin-top: 12px;
+      padding: 11px 12px; border-radius: 12px; background: var(--page-bg);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .wb-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+    .hist-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .hist-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-radius: 10px; background: var(--page-bg); font-size: 12.5px;
+    }
+    .compare-box { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+    .compare-row { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.46; }
+    .compare-k { font-weight: 650; flex-shrink: 0; }
+    .compare-v { color: var(--muted); flex: 1; }
+
+    /* Sticky bottom bar + desktop floating rounded dock */
+    .sticky-bar {
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 100%; max-width: 512px; z-index: 30;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex; gap: 8px; align-items: center;
+    }
+    .bar-btn {
+      flex: 1; min-height: 48px; border-radius: 12px;
+      font-size: 14px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); background: var(--secondary); color: var(--fg);
+      text-decoration: none;
+    }
+    .bar-btn.primary { background: var(--fg); color: var(--surface); border-color: transparent; }
+    .bar-btn.accent { background: var(--accent); color: #FCFBF8; border-color: transparent; }
+    .bar-btn.narrow { flex: 0 0 auto; min-width: 82px; padding: 0 12px; background: var(--page-bg); color: var(--muted); }
+    @media (min-width: 540px) {
+      .sticky-bar {
+        bottom: 14px; max-width: 484px; width: calc(100% - 28px);
+        border: 1px solid var(--border); border-radius: 18px; padding: 10px 12px;
+        box-shadow: 0 8px 24px rgba(25, 28, 34, 0.08), inset 0 1px 0 var(--glass-rim);
+      }
+      :root[data-theme="dark"] .sticky-bar {
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44), inset 0 1px 0 var(--glass-rim);
+      }
+    }
+    __MICRO_MOTION_CSS__
+    __CONFETTI_CSS__
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="top-left">
+        <a href="./index.html" class="icon-back" aria-label="返回主页">‹</a>
+        <div id="top-title" class="top-title">考前模拟卷</div>
+      </div>
+      <div id="timer-pill" class="timer-pill" style="display:none">00:00</div>
+    </header>
+    <main id="stage" class="stage"></main>
+    <div id="sticky-bar" class="sticky-bar"></div>
+  </div>
+
+  <script>
+    const CFG = __MOCK_CONFIG_JSON__;
+    const $ = (id) => document.getElementById(id);
+    const DRAFT_KEY = CFG.planKey + ':mock_draft';
+    const HIST_KEY = CFG.planKey + ':mock_history';
+    const RECENT_KEY = CFG.planKey + ':mock_recent';
+
+    function todayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function loadJSON(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+    function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    function removeKey(k) { try { localStorage.removeItem(k); } catch {} }
+
+    function getModState(sk) {
+      const s = loadJSON(sk, {});
+      return {
+        mode: s.mode || 'quiz', chapter: s.chapter || '全部', tier: s.tier || 60,
+        mastered: new Set(s.mastered || []), wrong: new Set(s.wrong || []),
+        fmMarks: new Set(s.fmMarks || []), tourDone: Boolean(s.tourDone),
+        positions: s.positions || {}, itemStats: s.itemStats || {}
+      };
+    }
+    function saveModState(sk, st) {
+      saveJSON(sk, {
+        mode: st.mode, chapter: st.chapter, tier: st.tier,
+        mastered: [...st.mastered], wrong: [...st.wrong], fmMarks: [...st.fmMarks],
+        tourDone: st.tourDone, positions: st.positions, itemStats: st.itemStats
+      });
+    }
+
+    // Build flat pools
+    const allQuiz = [], allFm = [];
+    CFG.modules.forEach(m => {
+      m.quizzes.forEach(q => allQuiz.push({ kind: 'quiz', modId: m.id, modNum: m.num, modName: m.name, storageKey: m.storageKey, item: q }));
+      m.feynmans.forEach(f => allFm.push({ kind: 'fm', modId: m.id, modNum: m.num, modName: m.name, storageKey: m.storageKey, item: f }));
+    });
+
+    function weightedPick(pool, count, recentSet) {
+      if (count <= 0 || !pool.length) return [];
+      const modMap = new Map();
+      CFG.modules.forEach(m => modMap.set(m.storageKey, getModState(m.storageKey)));
+      const scored = pool.map(entry => {
+        const ms = modMap.get(entry.storageKey);
+        const id = entry.item.id;
+        let pri = 2; // unseen
+        if (ms.wrong.has(id)) pri = 3;
+        else if (ms.mastered.has(id)) pri = 1;
+        if (recentSet.has(entry.storageKey + ':' + id)) pri -= 2;
+        return { entry, score: pri + Math.random() * 0.85 };
+      });
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, Math.min(count, scored.length)).map(x => x.entry);
+    }
+
+    function generatePaper(paperType) {
+      const recent = new Set(loadJSON(RECENT_KEY, []));
+      const mc = CFG.mockConfig || {};
+      const isQuick = paperType === 'quick';
+      const targetQ = isQuick ? Math.min(mc.quickQuizCount || 25, allQuiz.length) : Math.min(mc.fullQuizCount || 35, allQuiz.length);
+      const targetF = isQuick ? 0 : Math.min(mc.fullFeynmanCount || 5, allFm.length);
+
+      const pickedQ = weightedPick(allQuiz, targetQ, recent);
+      const pickedF = weightedPick(allFm, targetF, recent);
+
+      const totalPts = isQuick ? 50 : 100;
+      const qPtsTotal = targetF === 0 ? totalPts : Math.min(60, Math.round(totalPts * 0.6));
+      const fPtsTotal = totalPts - qPtsTotal;
+      const eachQ = pickedQ.length ? Math.round((qPtsTotal / pickedQ.length) * 2) / 2 : 0;
+      const eachF = pickedF.length ? Math.round((fPtsTotal / pickedF.length) * 2) / 2 : 0;
+
+      const questions = [];
+      pickedQ.forEach((e, idx) => {
+        questions.push({
+          idx, kind: 'quiz', pts: eachQ,
+          modNum: e.modNum, modName: e.modName, storageKey: e.storageKey,
+          item: e.item, userAns: null
+        });
+      });
+      pickedF.forEach((e, j) => {
+        const ptsCount = (String(e.item.answer || '').match(/\{\{(.*?)\}\}/g) || []).length;
+        questions.push({
+          idx: pickedQ.length + j, kind: 'fm', pts: eachF,
+          modNum: e.modNum, modName: e.modName, storageKey: e.storageKey,
+          item: e.item, userDraft: '', rubric: {}, totalCloze: Math.max(1, ptsCount)
+        });
+      });
+
+      const actualTotal = Math.round(questions.reduce((s, q) => s + q.pts, 0) * 10) / 10;
+      return {
+        id: 'mock_' + Date.now(),
+        type: paperType,
+        title: isQuick ? '50 分客观速测卷' : '100 分全真模拟卷',
+        totalPts: actualTotal,
+        startedAt: Date.now(),
+        elapsedSec: 0,
+        phase: 'exam', // exam | grade | report
+        curIdx: 0,
+        gradeIdx: 0,
+        writtenBack: false,
+        questions
+      };
+    }
+
+    let paper = null;
+    let timerId = 0;
+
+    function stopTimer() { if (timerId) { clearInterval(timerId); timerId = 0; } }
+    function startTimer() {
+      stopTimer();
+      $('timer-pill').style.display = 'inline-block';
+      const renderClock = () => {
+        if (!paper || paper.phase !== 'exam') return;
+        const m = String(Math.floor(paper.elapsedSec / 60)).padStart(2, '0');
+        const s = String(paper.elapsedSec % 60).padStart(2, '0');
+        $('timer-pill').textContent = `${m}:${s}`;
+      };
+      renderClock();
+      timerId = setInterval(() => {
+        if (!paper || paper.phase !== 'exam') return;
+        paper.elapsedSec++;
+        renderClock();
+        if (paper.elapsedSec % 5 === 0) saveJSON(DRAFT_KEY, paper);
+      }, 1000);
+    }
+
+    function renderDiagram(item) {
+      return item && item.diagram ? `<div class="inline-svg-wrap">${item.diagram}</div>` : '';
+    }
+
+    function renderLobby() {
+      stopTimer();
+      $('timer-pill').style.display = 'none';
+      $('top-title').textContent = CFG.courseTitle + ' · 模拟卷';
+      const draft = loadJSON(DRAFT_KEY, null);
+      const hist = loadJSON(HIST_KEY, []);
+      const mc = CFG.mockConfig || {};
+      const fQ = Math.min(mc.fullQuizCount || 35, allQuiz.length);
+      const fF = Math.min(mc.fullFeynmanCount || 5, allFm.length);
+      const qQ = Math.min(mc.quickQuizCount || 25, allQuiz.length);
+
+      $('stage').innerHTML = `
+        <div class="card">
+          <div class="hero-kicker">OFFLINE MOCK EXAM</div>
+          <h1 class="hero-title">考前冲刺模拟卷</h1>
+          <p class="hero-sub">智能优先抽取错题与未刷题并自动避开近期已考题；考试中隐藏章节提示，交卷后客观题自动判分、主观题按教师视角逐点打分。</p>
+        </div>
+        ${draft && draft.questions && draft.questions.length ? `
+          <div class="resume-banner">
+            <div>
+              <div class="rb-txt">有未完成的「${escapeHtml(draft.title)}」</div>
+              <div class="rb-sub">进度：第 ${(draft.curIdx || 0) + 1} / ${draft.questions.length} 题 · 已用 ${Math.floor((draft.elapsedSec || 0) / 60)} 分钟</div>
+            </div>
+            <button id="btn-resume" class="rb-btn" type="button">继续作答</button>
+          </div>` : ''}
+        <div class="mode-grid">
+          <button id="btn-full" class="paper-opt featured" type="button">
+            <div class="po-head"><span class="po-name">全真模拟卷</span><span class="po-badge">推荐 · 满分 100</span></div>
+            <div class="po-desc">${fQ} 道客观题${fF ? ` + ${fF} 道主观大题（教师视角逐点自批）` : ''}，全卷盲测模拟真实考场。</div>
+          </button>
+          ${allQuiz.length > 0 ? `<button id="btn-quick" class="paper-opt" type="button">
+            <div class="po-head"><span class="po-name">客观题速测卷</span><span class="po-badge">碎片 10 分钟</span></div>
+            <div class="po-desc">精选 ${qQ} 道单/多选与判断题，纯客观极速出分并一键回写错题本。</div>
+          </button>` : ''}
+        </div>
+        ${hist.length ? `<div class="card">
+          <div class="hero-kicker">RECENT SCORES</div>
+          <div class="hist-list">
+            ${hist.slice(0, 6).map(h => `<div class="hist-item"><span>${escapeHtml(h.date)} · ${escapeHtml(h.title)}</span><strong>${h.score} / ${h.total} 分</strong></div>`).join('')}
+          </div>
+        </div>` : ''}
+      `;
+      $('sticky-bar').innerHTML = `<a href="./index.html" class="bar-btn">返回课程主页</a>`;
+
+      if ($('btn-resume')) {
+        $('btn-resume').addEventListener('click', () => {
+          paper = draft;
+          if (paper.phase === 'grade') renderGrading();
+          else if (paper.phase === 'report') renderReport();
+          else { startTimer(); renderExamQuestion(); }
+        });
+      }
+      $('btn-full').addEventListener('click', () => {
+        paper = generatePaper('full');
+        saveJSON(DRAFT_KEY, paper);
+        startTimer();
+        renderExamQuestion();
+      });
+      if ($('btn-quick')) {
+        $('btn-quick').addEventListener('click', () => {
+          paper = generatePaper('quick');
+          saveJSON(DRAFT_KEY, paper);
+          startTimer();
+          renderExamQuestion();
+        });
+      }
+    }
+
+    function isAnswered(q) {
+      if (q.kind === 'quiz') return Array.isArray(q.userAns) && q.userAns.length > 0;
+      return Boolean((q.userDraft || '').trim());
+    }
+
+    function renderExamQuestion() {
+      const q = paper.questions[paper.curIdx];
+      const total = paper.questions.length;
+      const doneCnt = paper.questions.filter(isAnswered).length;
+      $('top-title').textContent = `${paper.title} (${doneCnt}/${total})`;
+
+      const sheetHtml = `<div class="sheet-bar">${paper.questions.map((x, i) => {
+        const cls = 'q-dot' + (i === paper.curIdx ? ' cur' : '') + (isAnswered(x) ? ' ans' : '');
+        return `<button type="button" data-jump="${i}" class="${cls}">${i + 1}</button>`;
+      }).join('')}</div>`;
+
+      if (q.kind === 'quiz') {
+        const isMulti = Array.isArray(q.item.answer);
+        const sel = new Set(q.userAns || []);
+        $('stage').innerHTML = sheetHtml + `<div class="card">
+          <div class="q-meta">
+            <span class="q-pill">${isMulti ? '多选题' : '客观题'} · ${q.pts} 分</span>
+            <span>第 ${paper.curIdx + 1} / ${total} 题</span>
+          </div>
+          <div class="q-stem">${escapeHtml(q.item.question)}</div>
+          ${renderDiagram(q.item)}
+          <div id="opt-list" class="opt-list">
+            ${q.item.options.map((opt, i) => `<button type="button" data-i="${i}" class="opt-btn ${sel.has(i) ? 'selected' : ''}">
+              <span class="opt-key">${String.fromCharCode(65 + i)}.</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>`).join('')}
+          </div>
+        </div>`;
+
+        $('opt-list').querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.i);
+            if (!isMulti) {
+              q.userAns = [i];
+              saveJSON(DRAFT_KEY, paper);
+              renderExamQuestion();
+            } else {
+              const cur = new Set(q.userAns || []);
+              if (cur.has(i)) cur.delete(i); else cur.add(i);
+              q.userAns = [...cur].sort((a, b) => a - b);
+              saveJSON(DRAFT_KEY, paper);
+              renderExamQuestion();
+            }
+          });
+        });
+      } else {
+        $('stage').innerHTML = sheetHtml + `<div class="card">
+          <div class="q-meta">
+            <span class="q-pill">主观题 · ${q.pts} 分</span>
+            <span>第 ${paper.curIdx + 1} / ${total} 题</span>
+          </div>
+          <div class="q-stem">${escapeHtml(q.item.question)}</div>
+          ${renderDiagram(q.item)}
+          <textarea id="draft-input" class="draft-area" placeholder="在这里写下你的要点（或在草稿纸作答，交卷后逐点批改）…">${escapeHtml(q.userDraft || '')}</textarea>
+          <div class="draft-hint">交卷后将切换为「教师批卷视角」，对照参考答案逐个采分点核对打分。</div>
+        </div>`;
+        $('draft-input').addEventListener('input', (e) => {
+          q.userDraft = e.target.value;
+          saveJSON(DRAFT_KEY, paper);
+        });
+      }
+
+      $('stage').querySelectorAll('[data-jump]').forEach(b => {
+        b.addEventListener('click', () => {
+          paper.curIdx = Number(b.dataset.jump);
+          saveJSON(DRAFT_KEY, paper);
+          renderExamQuestion();
+        });
+      });
+
+      const isLast = paper.curIdx === total - 1;
+      $('sticky-bar').innerHTML =
+        (paper.curIdx > 0 ? `<button id="btn-prev" class="bar-btn narrow" type="button">‹ 上一题</button>` : '') +
+        (isLast
+          ? `<button id="btn-submit" class="bar-btn accent" type="button">交卷批改 (${doneCnt}/${total})</button>`
+          : `<button id="btn-next" class="bar-btn primary" type="button">下一题 ›</button><button id="btn-submit" class="bar-btn narrow" type="button">交卷</button>`);
+
+      if ($('btn-prev')) $('btn-prev').addEventListener('click', () => { paper.curIdx--; saveJSON(DRAFT_KEY, paper); renderExamQuestion(); });
+      if ($('btn-next')) $('btn-next').addEventListener('click', () => { paper.curIdx++; saveJSON(DRAFT_KEY, paper); renderExamQuestion(); });
+      $('btn-submit').addEventListener('click', () => {
+        stopTimer();
+        const subj = paper.questions.filter(x => x.kind === 'fm');
+        if (subj.length > 0) {
+          paper.phase = 'grade';
+          paper.gradeIdx = 0;
+          saveJSON(DRAFT_KEY, paper);
+          renderGrading();
+        } else {
+          finishToReport();
+        }
+      });
+    }
+
+    function calcSubjScore(q) {
+      let hits = 0;
+      for (let i = 0; i < q.totalCloze; i++) {
+        if (q.rubric[i] === 'hit') hits++;
+      }
+      return Math.round(((hits / q.totalCloze) * q.pts) * 2) / 2;
+    }
+
+    function renderGrading() {
+      stopTimer();
+      $('timer-pill').style.display = 'none';
+      const subjs = paper.questions.filter(x => x.kind === 'fm');
+      const q = subjs[paper.gradeIdx];
+      $('top-title').textContent = `教师批卷 (${paper.gradeIdx + 1}/${subjs.length})`;
+
+      let cIdx = 0;
+      const replaceRubric = (txt) => txt.replace(/\{\{(.*?)\}\}/g, (_, word) => {
+        const i = cIdx++;
+        const st = q.rubric[i] || 'unset';
+        const cls = 'rubric-pt' + (st === 'hit' ? ' hit' : (st === 'miss' ? ' miss' : ''));
+        return `<span class="${cls}" data-ri="${i}">${word}</span>`;
+      });
+
+      const lines = escapeHtml(q.item.answer).split('\n');
+      const out = [];
+      let inPre = false, preBuf = [];
+      for (const line of lines) {
+        if (line.trim().startsWith('```')) {
+          if (inPre) { out.push(`<pre class="proof-block">${replaceRubric(preBuf.join('\n'))}</pre>`); preBuf = []; inPre = false; }
+          else inPre = true;
+          continue;
+        }
+        if (inPre) { preBuf.push(line); continue; }
+        if (!line.trim()) out.push('<div style="height:6px"></div>');
+        else out.push(`<p>${replaceRubric(line)}</p>`);
+      }
+      if (inPre && preBuf.length) out.push(`<pre class="proof-block">${replaceRubric(preBuf.join('\n'))}</pre>`);
+
+      const curScore = calcSubjScore(q);
+      const gradedCount = Object.keys(q.rubric).filter(k => q.rubric[k] === 'hit' || q.rubric[k] === 'miss').length;
+
+      $('stage').innerHTML = `<div class="card">
+        <div class="q-meta">
+          <span class="q-pill">${escapeHtml(q.modNum)} ${escapeHtml(q.modName)} · 主观题 ${q.pts} 分</span>
+          <span>点 1 下得分(绿) · 再点失分(黄)</span>
+        </div>
+        <div class="q-stem">${escapeHtml(q.item.question)}</div>
+        ${renderDiagram(q.item)}
+        ${q.userDraft ? `<div class="user-draft-echo"><strong>你的作答：</strong>\n${escapeHtml(q.userDraft)}</div>` : ''}
+        <div class="rubric-bar">
+          <span>已逐点核对 ${gradedCount} / ${q.totalCloze} 处</span>
+          <span id="live-score" class="red-ink">${curScore} / ${q.pts} 分</span>
+        </div>
+        <div id="rubric-box" class="rubric-box">${out.join('')}</div>
+      </div>`;
+
+      $('rubric-box').querySelectorAll('.rubric-pt').forEach(el => {
+        el.addEventListener('click', () => {
+          const i = Number(el.dataset.ri);
+          const cur = q.rubric[i] || 'unset';
+          const next = cur === 'unset' ? 'hit' : (cur === 'hit' ? 'miss' : 'hit');
+          q.rubric[i] = next;
+          el.className = 'rubric-pt ' + next;
+          const sc = calcSubjScore(q);
+          const gCnt = Object.keys(q.rubric).filter(k => q.rubric[k] === 'hit' || q.rubric[k] === 'miss').length;
+          $('live-score').textContent = `${sc} / ${q.pts} 分`;
+          $('rubric-box').previousElementSibling.firstElementChild.textContent = `已逐点核对 ${gCnt} / ${q.totalCloze} 处`;
+          saveJSON(DRAFT_KEY, paper);
+        });
+      });
+
+      const isLast = paper.gradeIdx === subjs.length - 1;
+      $('sticky-bar').innerHTML =
+        (paper.gradeIdx > 0 ? `<button id="btn-gp" class="bar-btn narrow" type="button">‹ 上一题</button>` : '') +
+        (isLast
+          ? `<button id="btn-finish" class="bar-btn accent" type="button">完成批改 · 生成成绩单</button>`
+          : `<button id="btn-gn" class="bar-btn primary" type="button">下一主观题 ›</button>`);
+
+      if ($('btn-gp')) $('btn-gp').addEventListener('click', () => { paper.gradeIdx--; saveJSON(DRAFT_KEY, paper); renderGrading(); });
+      if ($('btn-gn')) $('btn-gn').addEventListener('click', () => { paper.gradeIdx++; saveJSON(DRAFT_KEY, paper); renderGrading(); });
+      if ($('btn-finish')) $('btn-finish').addEventListener('click', finishToReport);
+    }
+
+    function isQuizRight(q) {
+      const ansArr = Array.isArray(q.item.answer) ? q.item.answer : [q.item.answer];
+      const uArr = q.userAns || [];
+      return uArr.length === ansArr.length && ansArr.every(x => uArr.includes(x));
+    }
+
+    function computeTotals() {
+      let objGot = 0, objMax = 0, subGot = 0, subMax = 0, objRight = 0, objCount = 0;
+      paper.questions.forEach(q => {
+        if (q.kind === 'quiz') {
+          objCount++; objMax += q.pts;
+          if (isQuizRight(q)) { objGot += q.pts; objRight++; }
+        } else {
+          subMax += q.pts;
+          subGot += calcSubjScore(q);
+        }
+      });
+      const total = Math.round((objGot + subGot) * 10) / 10;
+      return { total, objGot, objMax, subGot, subMax, objRight, objCount };
+    }
+
+    function writeBackToChapters() {
+      if (paper.writtenBack) return;
+      paper.writtenBack = true;
+      const plan = loadJSON(CFG.planKey, {});
+      const td = todayStr();
+      if (!plan.daily) plan.daily = {};
+      if (!plan.daily[td]) plan.daily[td] = { done: [], milestones: [] };
+      if (!Array.isArray(plan.daily[td].done)) plan.daily[td].done = [];
+
+      const byMod = new Map();
+      paper.questions.forEach(q => {
+        if (!byMod.has(q.storageKey)) byMod.set(q.storageKey, getModState(q.storageKey));
+        const ms = byMod.get(q.storageKey);
+        const id = q.item.id;
+        const prev = ms.itemStats[id] || { w: 0, d: 0, t: 0 };
+
+        if (q.kind === 'quiz') {
+          const ok = isQuizRight(q);
+          if (ok) {
+            if (ms.wrong.has(id) && (prev.d || 0) > 1) ms.itemStats[id] = { w: prev.w || 2, d: prev.d - 1, t: Date.now() };
+            else { ms.wrong.delete(id); ms.mastered.add(id); if (prev.w) ms.itemStats[id] = { w: prev.w, d: 0, t: Date.now() }; }
+          } else {
+            const w = (prev.w || 0) + 1;
+            ms.itemStats[id] = { w, d: w >= 2 ? 2 : 1, t: Date.now() };
+            ms.wrong.add(id); ms.mastered.delete(id);
+          }
+        } else {
+          const missed = [];
+          for (let i = 0; i < q.totalCloze; i++) {
+            if (q.rubric[i] !== 'hit') missed.push(`${id}:${i}`);
+          }
+          [...ms.fmMarks].forEach(k => { if (k.startsWith(id + ':')) ms.fmMarks.delete(k); });
+          missed.forEach(k => ms.fmMarks.add(k));
+          if (missed.length > 0) {
+            const w = (prev.w || 0) + 1;
+            ms.itemStats[id] = { w, d: w >= 2 ? 2 : 1, t: Date.now() };
+            ms.wrong.add(id); ms.mastered.delete(id);
+          } else {
+            ms.wrong.delete(id); ms.mastered.add(id);
+          }
+        }
+        const uid = q.storageKey + ':' + id;
+        if (!plan.daily[td].done.includes(uid)) plan.daily[td].done.push(uid);
+      });
+
+      byMod.forEach((ms, sk) => saveModState(sk, ms));
+      saveJSON(CFG.planKey, plan);
+    }
+
+    function finishToReport() {
+      paper.phase = 'report';
+      const totals = computeTotals();
+      const recent = loadJSON(RECENT_KEY, []);
+      paper.questions.forEach(q => recent.push(q.storageKey + ':' + q.item.id));
+      saveJSON(RECENT_KEY, recent.slice(-180));
+
+      const hist = loadJSON(HIST_KEY, []);
+      hist.unshift({ date: todayStr(), title: paper.title, score: totals.total, total: paper.totalPts });
+      saveJSON(HIST_KEY, hist.slice(0, 20));
+      removeKey(DRAFT_KEY);
+
+      writeBackToChapters();
+      if (totals.total >= paper.totalPts * 0.8 && window.FRS_CELEBRATE) {
+        window.FRS_CELEBRATE.launch({ scale: 1.0, label: `模拟卷 ${totals.total} 分！`, manual: false });
+      }
+      renderReport();
+    }
+
+    function renderReport() {
+      stopTimer();
+      $('timer-pill').style.display = 'none';
+      $('top-title').textContent = '模拟卷成绩单';
+      const t = computeTotals();
+      const wrongQs = paper.questions.filter(q => q.kind === 'quiz' ? !isQuizRight(q) : calcSubjScore(q) < q.pts);
+
+      $('stage').innerHTML = `
+        <div class="card score-hero">
+          <div class="hero-kicker">${escapeHtml(paper.title)}</div>
+          <div class="score-big">${t.total}</div>
+          <div class="score-sub">满分 ${paper.totalPts} 分 · 客观 ${t.objGot}/${t.objMax}（对 ${t.objRight}/${t.objCount}）${t.subMax ? ` · 主观 ${t.subGot}/${t.subMax}` : ''} · 已自动回写错题本</div>
+        </div>
+        ${wrongQs.length ? `<div class="card">
+          <div class="hero-kicker">错题与失分复盘（${wrongQs.length} 题）</div>
+          ${wrongQs.map(q => {
+            if (q.kind === 'quiz') {
+              const ansArr = Array.isArray(q.item.answer) ? q.item.answer : [q.item.answer];
+              const ansStr = ansArr.map(i => String.fromCharCode(65 + i)).join('');
+              const uStr = (q.userAns || []).map(i => String.fromCharCode(65 + i)).join('') || '未选';
+              return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px">${escapeHtml(q.modNum)} ${escapeHtml(q.modName)} · 你的答案：${uStr} / 正确：${ansStr}</div>
+                <div style="font-size:13.5px;font-weight:650;line-height:1.5">${escapeHtml(q.item.question)}</div>
+                <div class="compare-box">${(q.item.compare || []).map(([k, v]) => `<div class="compare-row"><span class="compare-k">${escapeHtml(k)}</span><span class="compare-v">${escapeHtml(v)}</span></div>`).join('')}</div>
+              </div>`;
+            }
+            return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px">${escapeHtml(q.modNum)} ${escapeHtml(q.modName)} · 主观得分 ${calcSubjScore(q)} / ${q.pts}</div>
+              <div style="font-size:13.5px;font-weight:650;line-height:1.5">${escapeHtml(q.item.question)}</div>
+            </div>`;
+          }).join('')}
+        </div>` : `<div class="card" style="text-align:center;font-weight:700;color:var(--success)">全卷满分零失误！太强了！</div>`}
+      `;
+
+      $('sticky-bar').innerHTML =
+        `<a href="./index.html" class="bar-btn">返回主页</a>` +
+        `<button id="btn-again" class="bar-btn accent" type="button">再组一套新卷</button>`;
+      $('btn-again').addEventListener('click', renderLobby);
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === CFG.themeKey && (e.newValue === 'dark' || e.newValue === 'light')) {
+        document.documentElement.dataset.theme = e.newValue;
+      }
+    });
+
+    renderLobby();
+  </script>
+  __MICRO_MOTION_JS__
+  __CONFETTI_JS__
+</body>
+</html>

@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="今日任务" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem(__THEME_KEY_JSON__);
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.dataset.theme = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.dataset.theme = 'dark';
+        } else {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <title>__PAGE_TITLE__</title>
+  <style>
+    :root {
+      --page-bg: #F3F1EC;
+      --surface: #FCFBF8;
+      --fg: #191C22;
+      --muted: #5C6573;
+      --border: rgba(25, 28, 34, 0.09);
+      --secondary: #EAE6DE;
+      --accent: __ACCENT_LIGHT__;
+      --accent-soft: __ACCENT_SOFT_LIGHT__;
+      --info: #2B547E;
+      --info-soft: rgba(43, 84, 126, 0.11);
+      --error: #D64531;
+      --error-soft: rgba(214, 69, 49, 0.10);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #B45309;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --mask-bg: #191C22;
+      --yellow-bg: #FEF08A;
+      --yellow-fg: #713F12;
+      --yellow-bd: #EAB308;
+      --shadow: 0 2px 10px rgba(25, 28, 34, 0.045);
+      --glass-rim: rgba(255, 255, 255, 0.92);
+    }
+    :root[data-theme="dark"] {
+      --page-bg: #111317;
+      --surface: #1A1D23;
+      --fg: #F0EFEA;
+      --muted: #98A1AE;
+      --border: rgba(240, 239, 234, 0.095);
+      --secondary: #252A34;
+      --accent: __ACCENT_DARK__;
+      --accent-soft: __ACCENT_SOFT_DARK__;
+      --info: #7AA2D4;
+      --info-soft: rgba(122, 162, 212, 0.16);
+      --error: #EF6B58;
+      --error-soft: rgba(239, 107, 88, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --mask-bg: #E6E4DD;
+      --yellow-bg: rgba(250, 204, 21, 0.25);
+      --yellow-fg: #FEF08A;
+      --yellow-bd: rgba(250, 204, 21, 0.72);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+      --glass-rim: rgba(255, 255, 255, 0.11);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--page-bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Cambria Math", "STIX Two Math", "Segoe UI Symbol", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh; min-height: 100dvh;
+    }
+    button { font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+    .app {
+      max-width: 512px; margin: 0 auto;
+      min-height: 100vh; min-height: 100dvh;
+      display: flex; flex-direction: column;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--page-bg) 90%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .top-left {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .icon-back {
+      width: 30px; height: 30px; border-radius: 999px;
+      background: var(--secondary); color: var(--fg);
+      font-size: 17px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; flex-shrink: 0; line-height: 1;
+    }
+    .top-title {
+      font-size: 14px; font-weight: 700; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .top-right {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .filter-pill {
+      display: inline-flex; padding: 2px; border-radius: 999px;
+      background: var(--secondary); border: 1px solid var(--border);
+    }
+    .fp-btn {
+      font-size: 11px; font-weight: 600; padding: 4px 8px;
+      border-radius: 999px; color: var(--muted);
+    }
+    .fp-btn.active {
+      background: var(--surface); color: var(--fg); box-shadow: var(--shadow);
+    }
+
+    .prog-meta {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .prog-count strong { color: var(--fg); font-size: 13.5px; }
+    .prog-eta { color: var(--accent); font-weight: 600; }
+    .prog-track {
+      position: relative; width: 100%; height: 6px;
+      border-radius: 999px; background: var(--secondary); overflow: visible;
+    }
+    .prog-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: var(--accent); transition: width 0.28s ease;
+    }
+    .prog-fill.done { background: var(--success); }
+    .ms-dot {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--surface); border: 1.5px solid var(--border);
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+    .ms-dot.hit {
+      background: var(--accent); border-color: var(--surface); transform: translate(-50%, -50%) scale(1.15);
+    }
+    .ms-dot.hit.done { background: var(--success); }
+
+    /* Stage */
+    .stage {
+      flex: 1; padding: 12px 14px 104px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 17px; padding: 16px 15px;
+      box-shadow: var(--shadow);
+      animation: cardIn 0.16s ease-out;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .meta-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+      background: var(--secondary); color: var(--muted);
+    }
+    .tag.accent { background: var(--accent-soft); color: var(--accent); }
+    .tag.info { background: var(--info-soft); color: var(--info); }
+    .tag.warn { background: var(--warn-soft); color: var(--warn); }
+    .tag.review { background: var(--info-soft); color: var(--info); }
+
+    .q-stem {
+      font-size: 15px; font-weight: 650; line-height: 1.58;
+      margin-bottom: 13px; white-space: pre-line;
+    }
+    .inline-svg-wrap {
+      margin: 6px 0 12px; padding: 10px; border-radius: 12px;
+      background: var(--page-bg); border: 1px solid var(--border);
+      display: flex; justify-content: center; align-items: center; overflow-x: auto;
+    }
+    .inline-svg-wrap svg { max-width: 100%; height: auto; display: block; color: var(--fg); }
+
+    /* Quiz options */
+    .opt-list { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      width: 100%; text-align: left; font-size: 14px; line-height: 1.46;
+      padding: 11px 12px; min-height: 46px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--page-bg); color: var(--fg);
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .opt-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      opacity: 0.65; flex-shrink: 0; font-weight: 600;
+    }
+    .opt-btn.selected {
+      background: var(--info-soft); border-color: var(--info); color: var(--info); font-weight: 600;
+    }
+    .opt-btn.correct {
+      background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 650;
+    }
+    .opt-btn.wrong {
+      background: var(--error-soft); border-color: var(--error); color: var(--error); font-weight: 600;
+    }
+    .opt-btn.missed {
+      background: var(--warn-soft); border-color: var(--yellow-bd); color: var(--warn); font-weight: 600;
+    }
+    .compare-box {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .compare-row { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; line-height: 1.48; }
+    .compare-k { font-weight: 650; color: var(--fg); flex-shrink: 0; }
+    .compare-v { color: var(--muted); flex: 1; }
+
+    /* Feynman */
+    .fm-tools {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 0 8px; font-size: 11.5px; color: var(--muted);
+    }
+    .fm-reveal-btn { font-size: 12px; font-weight: 600; color: var(--info); padding: 3px 6px; }
+    .fm-body { font-size: 14px; line-height: 1.86; }
+    .fm-body p { margin: 0 0 4px; }
+    .fm-gap { height: 7px; }
+    .proof-block {
+      margin: 8px 0; padding: 10px 12px; border-radius: 10px;
+      background: var(--page-bg); border: 1px solid var(--border);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, "Cascadia Mono", "Segoe UI Symbol", "PingFang SC", monospace;
+      font-size: 13px; line-height: 1.72; white-space: pre-wrap; word-break: break-word; overflow-x: auto;
+    }
+    .cloze {
+      display: inline-block; border-radius: 5px; padding: 1px 7px; margin: 0 2px;
+      cursor: pointer; user-select: none; line-height: 1.38;
+    }
+    .cloze.masked {
+      background: var(--mask-bg); color: transparent; border: 1.5px solid transparent;
+    }
+    .cloze.masked.has-mark {
+      border-color: var(--yellow-bd); box-shadow: 0 0 0 2px var(--warn-soft);
+    }
+
+    /* Interlude & Done */
+    .interlude-card, .done-card { text-align: center; padding: 28px 18px; }
+    .interlude-icon, .done-icon {
+      width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%;
+      background: var(--success-soft); color: var(--success);
+      font-size: 22px; font-weight: 800; display: grid; place-items: center;
+    }
+    .interlude-title, .done-title { font-size: 17px; font-weight: 750; margin-bottom: 6px; }
+    .interlude-sub, .done-sub { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    .stat-grid {
+      margin-top: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .stat-box {
+      padding: 10px 8px; border-radius: 12px; background: var(--page-bg); border: 1px solid var(--border);
+    }
+    .stat-num { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Sticky bottom bar + v20 desktop floating rounded dock */
+    .sticky-bar {
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 100%; max-width: 512px; z-index: 30;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex; gap: 8px; align-items: center;
+    }
+    .bar-btn {
+      flex: 1; min-height: 48px; border-radius: 12px;
+      font-size: 14px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); background: var(--secondary); color: var(--fg);
+      text-decoration: none;
+    }
+    .bar-btn.primary { background: var(--fg); color: var(--surface); border-color: transparent; }
+    .bar-btn.accent { background: var(--accent); color: #FCFBF8; border-color: transparent; }
+    .bar-btn.warn-act {
+      background: var(--warn-soft);
+      border-color: color-mix(in srgb, var(--warn) 42%, transparent);
+      color: var(--warn);
+    }
+    .bar-btn.prev-btn {
+      flex: 0 0 auto; padding: 0 13px; min-width: 84px;
+      font-size: 13.5px; font-weight: 700;
+      color: var(--muted); background: var(--page-bg); border-color: var(--border);
+    }
+    .bar-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    @media (min-width: 540px) {
+      .sticky-bar {
+        bottom: 14px; max-width: 484px; width: calc(100% - 28px);
+        border: 1px solid var(--border); border-radius: 18px; padding: 10px 12px;
+        box-shadow: 0 8px 24px rgba(25, 28, 34, 0.08), inset 0 1px 0 var(--glass-rim);
+      }
+      :root[data-theme="dark"] .sticky-bar {
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44), inset 0 1px 0 var(--glass-rim);
+      }
+      .stage { padding-bottom: 108px; }
+    }
+    __MICRO_MOTION_CSS__
+    __CONFETTI_CSS__
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="top-row">
+        <div class="top-left">
+          <a href="./index.html" class="icon-back" aria-label="返回主页">‹</a>
+          <div id="top-title" class="top-title">今日任务</div>
+        </div>
+        <div class="top-right">
+          <div class="filter-pill" role="tablist">
+            <button id="fp-all" class="fp-btn active" type="button">全题型</button>
+            <button id="fp-quiz" class="fp-btn" type="button">仅选择</button>
+          </div>
+        </div>
+      </div>
+      <div class="prog-meta">
+        <span id="prog-count" class="prog-count">今日 <strong>0</strong> / 0</span>
+        <span id="prog-eta" class="prog-eta">计算中…</span>
+      </div>
+      <div class="prog-track">
+        <div id="prog-fill" class="prog-fill"></div>
+        <span id="ms-25" class="ms-dot" style="left:25%"></span>
+        <span id="ms-50" class="ms-dot" style="left:50%"></span>
+        <span id="ms-75" class="ms-dot" style="left:75%"></span>
+        <span id="ms-100" class="ms-dot" style="left:100%"></span>
+      </div>
+    </header>
+
+    <main id="stage" class="stage"></main>
+    <div id="sticky-bar" class="sticky-bar"></div>
+  </div>
+
+  <script>
+    const CFG = __DAILY_CONFIG_JSON__;
+    const $ = (id) => document.getElementById(id);
+
+    function todayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function loadJSON(k, fb) {
+      try { const raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fb; } catch { return fb; }
+    }
+    function saveJSON(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+    }
+
+    function getPlan() {
+      const p = loadJSON(CFG.planKey, {});
+      if (!p.wave) p.wave = 60;
+      if (!p.pace) p.pace = 'normal';
+      if (!p.daily || typeof p.daily !== 'object') p.daily = {};
+      const td = todayStr();
+      if (!p.daily[td] || typeof p.daily[td] !== 'object') p.daily[td] = { done: [], milestones: [] };
+      if (!Array.isArray(p.daily[td].done)) p.daily[td].done = [];
+      if (!Array.isArray(p.daily[td].milestones)) p.daily[td].milestones = [];
+      return p;
+    }
+
+    function getModState(sk) {
+      const s = loadJSON(sk, {});
+      return {
+        mode: s.mode || 'quiz',
+        chapter: s.chapter || '全部',
+        tier: s.tier || 60,
+        mastered: new Set(Array.isArray(s.mastered) ? s.mastered : []),
+        wrong: new Set(Array.isArray(s.wrong) ? s.wrong : []),
+        fmMarks: new Set(Array.isArray(s.fmMarks) ? s.fmMarks : []),
+        tourDone: Boolean(s.tourDone),
+        positions: (s.positions && typeof s.positions === 'object') ? s.positions : {},
+        itemStats: (s.itemStats && typeof s.itemStats === 'object') ? s.itemStats : {}
+      };
+    }
+
+    function saveModState(sk, st) {
+      saveJSON(sk, {
+        mode: st.mode,
+        chapter: st.chapter,
+        tier: st.tier,
+        mastered: [...st.mastered],
+        wrong: [...st.wrong],
+        fmMarks: [...st.fmMarks],
+        tourDone: st.tourDone,
+        positions: st.positions,
+        itemStats: st.itemStats
+      });
+    }
+
+    function computeDailyGoal(plan) {
+      const td = todayStr();
+      if (plan.todayGoal && plan.todayGoal.date === td && Number(plan.todayGoal.target) > 0) {
+        return Number(plan.todayGoal.target);
+      }
+      const wave = Number(plan.wave || 60);
+      let rem = 0;
+      CFG.modules.forEach(m => {
+        const ms = getModState(m.storageKey);
+        m.quizzes.forEach(q => { if (q.tier <= wave && !ms.mastered.has(q.id)) rem++; });
+        m.feynmans.forEach(f => { if (f.tier <= wave && !ms.mastered.has(f.id)) rem++; });
+      });
+      if (rem <= 0) return 20;
+      const examStr = plan.examDate || CFG.defaultExamDate;
+      let days = 14;
+      if (examStr) {
+        const dt = new Date(examStr + 'T00:00:00');
+        days = Math.max(1, Math.ceil((dt - new Date()) / 86400000));
+      }
+      const mult = plan.pace === 'easy' ? 0.75 : (plan.pace === 'sprint' ? 1.3 : (plan.pace === 'rest' ? 0 : 1));
+      if (mult === 0) return 10;
+      return Math.max(10, Math.min(rem, Math.ceil((rem / days) * mult)));
+    }
+
+    let onlyQuiz = false;
+    let extraGoal = 0;
+    let queue = [];
+    let qPos = 0;
+    let frontierPos = 0;
+    const sessionHistory = new Map();
+    let sessionStats = { qDone: 0, qOk: 0, fmDone: 0, fmMarked: 0 };
+    let curCardState = { answered: false, multiSel: [], fmRevealed: new Set(), fmWrong: new Set() };
+    let pendingInterlude = null;
+    let showingDone = false;
+
+    function buildQueue() {
+      const plan = getPlan();
+      const wave = Number(plan.wave || 60);
+      const list = [];
+      for (const m of CFG.modules) {
+        const ms = getModState(m.storageKey);
+        const modWrongQ = [], modTodoQ = [];
+        for (const q of m.quizzes) {
+          if (q.tier > wave) continue;
+          if (ms.wrong.has(q.id)) modWrongQ.push({ kind: 'quiz', mod: m, item: q, isWrong: true });
+          else if (!ms.mastered.has(q.id)) modTodoQ.push({ kind: 'quiz', mod: m, item: q, isWrong: false });
+        }
+        modWrongQ.sort((a, b) => {
+          const sa = ms.itemStats[a.item.id] || { w: 0, d: 0 };
+          const sb = ms.itemStats[b.item.id] || { w: 0, d: 0 };
+          return (sb.d - sa.d) || (sb.w - sa.w);
+        });
+        list.push(...modWrongQ, ...modTodoQ);
+
+        if (!onlyQuiz) {
+          const modWrongF = [], modTodoF = [];
+          for (const f of m.feynmans) {
+            if (f.tier > wave) continue;
+            if (ms.wrong.has(f.id)) modWrongF.push({ kind: 'fm', mod: m, item: f, isWrong: true });
+            else if (!ms.mastered.has(f.id)) modTodoF.push({ kind: 'fm', mod: m, item: f, isWrong: false });
+          }
+          list.push(...modWrongF, ...modTodoF);
+        }
+      }
+      queue = list;
+      qPos = 0;
+      frontierPos = 0;
+      sessionHistory.clear();
+    }
+
+    function formatEta(sec) {
+      if (sec <= 0) return '已达标 ✓';
+      if (sec < 60) return `≈${Math.max(10, Math.round(sec / 5) * 5)}s`;
+      const m = Math.floor(sec / 60);
+      const s = Math.round((sec % 60) / 10) * 10;
+      if (s === 60) return `≈${m + 1}min`;
+      return s > 0 && m < 10 ? `≈${m}min${s}s` : `≈${m}min`;
+    }
+
+    function updateProgressBar() {
+      const plan = getPlan();
+      const td = todayStr();
+      const doneCount = plan.daily[td].done.length;
+      const baseGoal = computeDailyGoal(plan);
+      const goal = baseGoal + extraGoal;
+      const pct = goal > 0 ? Math.min(100, Math.round((doneCount / goal) * 100)) : 100;
+      const isDone = doneCount >= goal && goal > 0;
+
+      $('prog-count').innerHTML = `今日 <strong>${doneCount}</strong> / ${goal}`;
+      const remCount = Math.max(0, goal - doneCount);
+      if (remCount <= 0) {
+        $('prog-eta').textContent = '今日已达标 ✓';
+      } else {
+        let sec = 0;
+        const basePos = Math.max(qPos, frontierPos);
+        for (let i = basePos; i < Math.min(queue.length, basePos + remCount); i++) {
+          sec += queue[i].kind === 'fm' ? 50 : 18;
+        }
+        if (basePos + remCount > queue.length) sec += (basePos + remCount - queue.length) * 22;
+        $('prog-eta').textContent = formatEta(sec);
+      }
+
+      const fill = $('prog-fill');
+      fill.style.width = pct + '%';
+      fill.className = 'prog-fill' + (isDone ? ' done' : '');
+      [25, 50, 75, 100].forEach(m => {
+        const dot = $('ms-' + m);
+        if (dot) dot.className = 'ms-dot' + (pct >= m ? ' hit' : '') + (isDone ? ' done' : '');
+      });
+
+      return { doneCount, goal, pct, isDone };
+    }
+
+    function checkMilestonesAndCelebrate() {
+      const plan = getPlan();
+      const td = todayStr();
+      const doneCount = plan.daily[td].done.length;
+      const goal = computeDailyGoal(plan) + extraGoal;
+      if (goal <= 0) return;
+      const pct = (doneCount / goal) * 100;
+      const hit = new Set(plan.daily[td].milestones || []);
+      const tiers = [
+        { p: 100, scale: 1.1, label: '100% 今日已达标 ✓' },
+        { p: 75, scale: 0.8, label: '完成 75% · 最后冲刺' },
+        { p: 50, scale: 0.65, label: '进度过半 · 50%' },
+        { p: 25, scale: 0.45, label: '拿下 25% · 手感火热' }
+      ];
+      for (const t of tiers) {
+        if (pct >= t.p && !hit.has(t.p)) {
+          tiers.filter(x => x.p <= t.p).forEach(x => hit.add(x.p));
+          plan.daily[td].milestones = [...hit];
+          if (t.p === 100) plan.celebrated = { date: td, target: goal };
+          saveJSON(CFG.planKey, plan);
+          if (window.FRS_CELEBRATE) {
+            window.FRS_CELEBRATE.launch({ scale: t.scale, label: t.label, manual: false });
+          }
+          break;
+        }
+      }
+    }
+
+    function recordCompletion(entry, isPass, extraWrongKeys) {
+      const ms = getModState(entry.mod.storageKey);
+      const id = entry.item.id;
+      const prev = ms.itemStats[id] || { w: 0, d: 0, t: 0 };
+      if (isPass) {
+        if (ms.wrong.has(id) && (prev.d || 0) > 1) {
+          ms.itemStats[id] = { w: prev.w || 2, d: prev.d - 1, t: Date.now() };
+        } else {
+          if (prev.w) ms.itemStats[id] = { w: prev.w, d: 0, t: Date.now() };
+          ms.wrong.delete(id);
+          ms.mastered.add(id);
+        }
+        if (entry.kind === 'fm') {
+          [...ms.fmMarks].forEach(k => { if (k.startsWith(id + ':')) ms.fmMarks.delete(k); });
+        }
+      } else {
+        const w = (prev.w || 0) + 1;
+        ms.itemStats[id] = { w, d: w >= 2 ? 2 : 1, t: Date.now() };
+        ms.wrong.add(id);
+        ms.mastered.delete(id);
+        if (entry.kind === 'fm' && Array.isArray(extraWrongKeys)) {
+          [...ms.fmMarks].forEach(k => { if (k.startsWith(id + ':')) ms.fmMarks.delete(k); });
+          extraWrongKeys.forEach(k => ms.fmMarks.add(k));
+        }
+      }
+      saveModState(entry.mod.storageKey, ms);
+
+      const plan = getPlan();
+      const td = todayStr();
+      const uid = entry.mod.storageKey + ':' + id;
+      if (!plan.daily[td].done.includes(uid)) {
+        plan.daily[td].done.push(uid);
+        saveJSON(CFG.planKey, plan);
+      }
+      updateProgressBar();
+      checkMilestonesAndCelebrate();
+    }
+
+    function updateFeynmanMarksOnly(entry, wrongKeys) {
+      const ms = getModState(entry.mod.storageKey);
+      const id = entry.item.id;
+      [...ms.fmMarks].forEach(k => { if (k.startsWith(id + ':')) ms.fmMarks.delete(k); });
+      wrongKeys.forEach(k => ms.fmMarks.add(k));
+      if (wrongKeys.length > 0) {
+        ms.wrong.add(id);
+        ms.mastered.delete(id);
+      } else {
+        ms.wrong.delete(id);
+        ms.mastered.add(id);
+      }
+      saveModState(entry.mod.storageKey, ms);
+    }
+
+    function prevBtnHtml() {
+      return qPos > 0 ? '<button id="btn-prev" class="bar-btn prev-btn" type="button">‹ 上一题</button>' : '';
+    }
+    function bindPrevBtn() {
+      const btn = $('btn-prev');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        if (pendingInterlude) {
+          pendingInterlude = null;
+          qPos = Math.max(0, qPos - 1);
+          renderCurrent();
+          return;
+        }
+        if (qPos > 0) {
+          qPos--;
+          renderCurrent();
+        }
+      });
+    }
+
+    function renderDiagram(item) {
+      return item && item.diagram ? `<div class="inline-svg-wrap">${item.diagram}</div>` : '';
+    }
+
+    function advanceFromCurrent() {
+      const prevModId = queue[qPos] ? queue[qPos].mod.id : null;
+      const isRevisiting = qPos < frontierPos;
+      qPos++;
+      if (qPos > frontierPos) frontierPos = qPos;
+
+      const prog = updateProgressBar();
+      if (!isRevisiting && prog.isDone && !showingDone && qPos >= frontierPos) {
+        showingDone = true;
+        renderDone();
+        return;
+      }
+      if (qPos >= queue.length) {
+        showingDone = true;
+        renderDone();
+        return;
+      }
+      const nextMod = queue[qPos].mod;
+      if (!isRevisiting && prevModId && nextMod.id !== prevModId) {
+        let nq = 0, nf = 0;
+        for (let i = qPos; i < queue.length && queue[i].mod.id === nextMod.id; i++) {
+          if (queue[i].kind === 'quiz') nq++; else nf++;
+        }
+        pendingInterlude = {
+          finishedMod: queue[qPos - 1].mod,
+          nextMod, nextQ: nq, nextFm: nf
+        };
+        renderInterlude(pendingInterlude);
+        return;
+      }
+      renderCurrent();
+    }
+
+    function renderInterlude(inter) {
+      $('stage').innerHTML = `<div class="card interlude-card">
+        <div class="interlude-icon">✓</div>
+        <div class="interlude-title">${escapeHtml(inter.finishedMod.num)} ${escapeHtml(inter.finishedMod.name)} · 本轮清空</div>
+        <div class="interlude-sub">下一站：<strong>${escapeHtml(inter.nextMod.num)} ${escapeHtml(inter.nextMod.name)}</strong><br>待推 ${inter.nextQ} 道选择${inter.nextFm ? (' + ' + inter.nextFm + ' 道涂黑费曼') : ''}</div>
+      </div>`;
+      $('sticky-bar').innerHTML = prevBtnHtml() + `<button id="btn-cont-next-mod" class="bar-btn primary" type="button">切换模块 · 继续推进 ›</button>`;
+      bindPrevBtn();
+      $('btn-cont-next-mod').addEventListener('click', () => {
+        pendingInterlude = null;
+        renderCurrent();
+      });
+    }
+
+    function renderDone() {
+      const prog = updateProgressBar();
+      const qRate = sessionStats.qDone ? Math.round((sessionStats.qOk / sessionStats.qDone) * 100) : 100;
+      $('stage').innerHTML = `<div class="card done-card">
+        <div class="done-icon">✓</div>
+        <div class="done-title">${prog.isDone ? '今日任务已全部达标！' : '当前题池已全部刷穿！'}</div>
+        <div class="done-sub">今日累计推进 <strong>${prog.doneCount}</strong> 题，错题与荧光黄错点均已自动同步回对应章节。</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-num">${sessionStats.qDone}</div><div class="stat-lbl">本次选择</div></div>
+          <div class="stat-box"><div class="stat-num">${qRate}%</div><div class="stat-lbl">选择正确率</div></div>
+          <div class="stat-box"><div class="stat-num">${sessionStats.fmDone}</div><div class="stat-lbl">本次费曼</div></div>
+        </div>
+      </div>`;
+      const hasMore = qPos < queue.length;
+      $('sticky-bar').innerHTML =
+        `<a href="./index.html" class="bar-btn">返回主页</a>` +
+        (hasMore ? `<button id="btn-extra" class="bar-btn accent" type="button">再加 20 题 ›</button>` : '');
+      const extraBtn = $('btn-extra');
+      if (extraBtn) {
+        extraBtn.addEventListener('click', () => {
+          extraGoal += 20;
+          showingDone = false;
+          updateProgressBar();
+          renderCurrent();
+        });
+      }
+    }
+
+    function renderQuizCard(entry) {
+      const item = entry.item;
+      const isMulti = Array.isArray(item.answer);
+      const ansArr = isMulti ? item.answer : [item.answer];
+      const ansSet = new Set(ansArr);
+      const hist = sessionHistory.get(qPos);
+      const isReview = Boolean(hist);
+      const isLookingBack = qPos < frontierPos;
+
+      curCardState = {
+        answered: isReview,
+        multiSel: isReview ? [...(hist.userArr || [])] : [],
+        fmRevealed: new Set(),
+        fmWrong: new Set()
+      };
+
+      const ms = getModState(entry.mod.storageKey);
+      const st = ms.itemStats[item.id];
+      const stubborn = st && st.w >= 2 ? `<span class="tag warn">易错 ×${st.w}</span>` : '';
+
+      $('top-title').textContent = `${entry.mod.num} ${entry.mod.name}`;
+      $('stage').innerHTML = `<div class="card">
+        <div class="card-meta">
+          <div class="meta-tags">
+            <span class="tag accent">${escapeHtml(entry.mod.num)} ${escapeHtml(entry.mod.name)}</span>
+            <span class="tag">${escapeHtml(item.tag || item.chapter)}</span>
+            ${isMulti ? '<span class="tag info">多选</span>' : ''}
+            ${stubborn}
+            ${isLookingBack ? '<span class="tag review">回看解析</span>' : ''}
+          </div>
+          <span>#${qPos + 1}</span>
+        </div>
+        <div class="q-stem">${escapeHtml(item.question)}</div>
+        ${renderDiagram(item)}
+        <div id="opt-list" class="opt-list">
+          ${item.options.map((opt, i) => {
+            let cls = 'opt-btn';
+            if (isReview) {
+              const picked = curCardState.multiSel.includes(i);
+              if (ansSet.has(i) && picked) cls += ' correct';
+              else if (ansSet.has(i) && !picked) cls += isMulti ? ' missed' : ' correct';
+              else if (picked) cls += ' wrong';
+            }
+            return `<button type="button" data-i="${i}" class="${cls}" ${isReview ? 'disabled' : ''}>
+              <span class="opt-key">${String.fromCharCode(65 + i)}.</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        <div id="cmp-box" class="compare-box" style="${isReview ? '' : 'display:none'}">
+          ${(item.compare || []).map(([k, v]) => `<div class="compare-row"><span class="compare-k">${escapeHtml(k)}</span><span class="compare-v">${escapeHtml(v)}</span></div>`).join('')}
+        </div>
+      </div>`;
+
+      const updateBar = () => {
+        if (curCardState.answered) {
+          const nextLbl = isLookingBack ? '回到当前题 ›' : '下一题 ›';
+          $('sticky-bar').innerHTML = prevBtnHtml() + `<button id="btn-next" class="bar-btn primary" type="button">${nextLbl}</button>`;
+          bindPrevBtn();
+          $('btn-next').addEventListener('click', advanceFromCurrent);
+        } else if (isMulti) {
+          const n = curCardState.multiSel.length;
+          $('sticky-bar').innerHTML = prevBtnHtml() + `<button id="btn-submit-multi" class="bar-btn primary" type="button" ${n ? '' : 'disabled'}>${n ? `确认提交（已选 ${n} 项）` : '请点选所有正确项'}</button>`;
+          bindPrevBtn();
+          $('btn-submit-multi').addEventListener('click', () => {
+            if (!curCardState.multiSel.length || curCardState.answered) return;
+            judgeQuiz([...curCardState.multiSel].sort((a, b) => a - b));
+          });
+        } else {
+          $('sticky-bar').innerHTML = prevBtnHtml() + `<button class="bar-btn" type="button" disabled>点击上方选项作答</button>`;
+          bindPrevBtn();
+        }
+      };
+
+      const judgeQuiz = (userArr) => {
+        curCardState.answered = true;
+        const userSet = new Set(userArr);
+        const isRight = userArr.length === ansSet.size && userArr.every(x => ansSet.has(x));
+        sessionStats.qDone++;
+        if (isRight) sessionStats.qOk++;
+        sessionHistory.set(qPos, { kind: 'quiz', isRight, userArr });
+
+        const btns = [...$('opt-list').querySelectorAll('.opt-btn')];
+        btns.forEach((b, i) => {
+          b.disabled = true;
+          if (ansSet.has(i) && userSet.has(i)) b.className = 'opt-btn correct';
+          else if (ansSet.has(i) && !userSet.has(i)) b.className = isMulti ? 'opt-btn missed' : 'opt-btn correct';
+          else if (userSet.has(i)) b.className = 'opt-btn wrong';
+          else b.className = 'opt-btn';
+        });
+        $('cmp-box').style.display = 'flex';
+        recordCompletion(entry, isRight);
+        updateBar();
+      };
+
+      if (!isReview) {
+        $('opt-list').querySelectorAll('.opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (curCardState.answered) return;
+            const i = Number(btn.dataset.i);
+            if (!isMulti) {
+              judgeQuiz([i]);
+            } else {
+              const idx = curCardState.multiSel.indexOf(i);
+              if (idx >= 0) {
+                curCardState.multiSel.splice(idx, 1);
+                btn.classList.remove('selected');
+              } else {
+                curCardState.multiSel.push(i);
+                btn.classList.add('selected');
+              }
+              updateBar();
+            }
+          });
+        });
+      }
+      updateBar();
+    }
+
+    function renderFeynmanCard(entry) {
+      const item = entry.item;
+      const ms = getModState(entry.mod.storageKey);
+      const hist = sessionHistory.get(qPos);
+      const isLookingBack = qPos < frontierPos;
+
+      curCardState = {
+        answered: Boolean(hist),
+        multiSel: [],
+        fmRevealed: new Set(hist ? (hist.revealed || []) : []),
+        fmWrong: new Set(hist ? (hist.wrong || []) : [...ms.fmMarks].filter(k => k.startsWith(item.id + ':')))
+      };
+
+      let cIdx = 0;
+      const allKeys = [];
+      const replaceCloze = (txt) => txt.replace(/\{\{(.*?)\}\}/g, (_, word) => {
+        const key = `${item.id}:${cIdx++}`;
+        allKeys.push(key);
+        let cls = 'cloze masked';
+        if (curCardState.fmWrong.has(key) && curCardState.fmRevealed.has(key)) cls = 'cloze wrong-mark';
+        else if (curCardState.fmRevealed.has(key)) cls = 'cloze revealed';
+        else if (curCardState.fmWrong.has(key)) cls = 'cloze masked has-mark';
+        return `<span class="${cls}" data-k="${key}">${word}</span>`;
+      });
+
+      const lines = escapeHtml(item.answer).split('\n');
+      const out = [];
+      let inPre = false, preBuf = [];
+      for (const line of lines) {
+        if (line.trim().startsWith('```')) {
+          if (inPre) {
+            out.push(`<pre class="proof-block">${replaceCloze(preBuf.join('\n'))}</pre>`);
+            preBuf = []; inPre = false;
+          } else { inPre = true; }
+          continue;
+        }
+        if (inPre) { preBuf.push(line); continue; }
+        if (!line.trim()) out.push('<div class="fm-gap"></div>');
+        else out.push(`<p>${replaceCloze(line)}</p>`);
+      }
+      if (inPre && preBuf.length) out.push(`<pre class="proof-block">${replaceCloze(preBuf.join('\n'))}</pre>`);
+
+      $('top-title').textContent = `${entry.mod.num} ${entry.mod.name}`;
+      $('stage').innerHTML = `<div class="card">
+        <div class="card-meta">
+          <div class="meta-tags">
+            <span class="tag accent">${escapeHtml(entry.mod.num)} ${escapeHtml(entry.mod.name)}</span>
+            <span class="tag">${escapeHtml(item.qType || '涂黑费曼')}</span>
+            ${isLookingBack ? '<span class="tag review">回看巩固</span>' : ''}
+          </div>
+          <span>#${qPos + 1}</span>
+        </div>
+        <div class="q-stem">${escapeHtml(item.question)}</div>
+        ${renderDiagram(item)}
+        <div class="fm-tools">
+          <span>点 1 下揭晓 · 再点亮荧光黄入错题</span>
+          <button id="fm-reveal-all" class="fm-reveal-btn" type="button">全部揭晓</button>
+        </div>
+        <div id="fm-body" class="fm-body">${out.join('')}</div>
+      </div>`;
+
+      const updateFmBar = () => {
+        const wCount = curCardState.fmWrong.size;
+        const tail = isLookingBack ? '回到当前题 ›' : '下一题 ›';
+        const btnCls = wCount > 0 ? 'bar-btn warn-act' : 'bar-btn primary';
+        const btnTxt = wCount > 0 ? `保留 ${wCount} 处错点 · ${tail}` : `能默写 · ${tail}`;
+        $('sticky-bar').innerHTML = prevBtnHtml() + `<button id="btn-fm-next" class="${btnCls}" type="button">${btnTxt}</button>`;
+        bindPrevBtn();
+        $('btn-fm-next').addEventListener('click', () => {
+          const wArr = [...curCardState.fmWrong];
+          const revArr = [...curCardState.fmRevealed];
+          if (!hist) {
+            sessionStats.fmDone++;
+            sessionStats.fmMarked += wArr.length;
+            recordCompletion(entry, wArr.length === 0, wArr);
+          } else {
+            updateFeynmanMarksOnly(entry, wArr);
+          }
+          sessionHistory.set(qPos, { kind: 'fm', revealed: revArr, wrong: wArr });
+          advanceFromCurrent();
+        });
+      };
+
+      $('fm-body').querySelectorAll('.cloze').forEach(el => {
+        el.addEventListener('click', () => {
+          const k = el.dataset.k;
+          if (el.classList.contains('masked')) {
+            curCardState.fmRevealed.add(k);
+            el.className = 'cloze revealed';
+          } else if (el.classList.contains('revealed')) {
+            curCardState.fmWrong.add(k);
+            el.className = 'cloze wrong-mark';
+          } else {
+            curCardState.fmRevealed.delete(k);
+            curCardState.fmWrong.delete(k);
+            el.className = 'cloze masked';
+          }
+          updateFmBar();
+        });
+      });
+
+      $('fm-reveal-all').addEventListener('click', () => {
+        $('fm-body').querySelectorAll('.cloze').forEach(el => {
+          const k = el.dataset.k;
+          curCardState.fmRevealed.add(k);
+          el.className = curCardState.fmWrong.has(k) ? 'cloze wrong-mark' : 'cloze revealed';
+        });
+        updateFmBar();
+      });
+
+      updateFmBar();
+    }
+
+    function renderCurrent() {
+      updateProgressBar();
+      if (qPos >= queue.length) {
+        renderDone();
+        return;
+      }
+      const entry = queue[qPos];
+      if (entry.kind === 'quiz') renderQuizCard(entry);
+      else renderFeynmanCard(entry);
+    }
+
+    $('fp-all').addEventListener('click', () => {
+      if (!onlyQuiz) return;
+      onlyQuiz = false;
+      $('fp-all').classList.add('active');
+      $('fp-quiz').classList.remove('active');
+      pendingInterlude = null; showingDone = false;
+      buildQueue(); renderCurrent();
+    });
+    $('fp-quiz').addEventListener('click', () => {
+      if (onlyQuiz) return;
+      onlyQuiz = true;
+      $('fp-quiz').classList.add('active');
+      $('fp-all').classList.remove('active');
+      pendingInterlude = null; showingDone = false;
+      buildQueue(); renderCurrent();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === CFG.themeKey && (e.newValue === 'dark' || e.newValue === 'light')) {
+        document.documentElement.dataset.theme = e.newValue;
+      }
+    });
+
+    buildQueue();
+    renderCurrent();
+  </script>
+  __MICRO_MOTION_JS__
+  __CONFETTI_JS__
+</body>
+</html>
